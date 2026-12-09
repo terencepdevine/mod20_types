@@ -1,43 +1,35 @@
+import { SystemIntroduction } from "./SystemIntroduction";
 import { SystemCharacterType } from "./SystemCharacterType";
-import { MentalConditionType } from "./MentalConditionType";
+import { SystemGameplay } from "./SystemGameplay";
+import { SystemGuide } from "./SystemGuide";
 
+/**
+ * Complete RPG system definition
+ * Organized into sections mirroring traditional RPG book structure
+ */
 export interface SystemType {
-  // 1. Introduction
+  // Core identifiers
   id: string;
   name: string;
   slug: string;
-  createdAt?: string;
-  updatedAt?: string;
-  // - System Details
-  excerpt?: string;
-  introduction?: string;
-  details_featured_image?: string;
-  // - Welcome to MOD20
-  // - Using These Docs
-  // - How to Play
-
-  // 2. Character
-  character: SystemCharacterType;
-  // 3. Gameplay
-  // 4. Guide
-  abilities?: [string];
-  skills?: [string];
-  backgroundImageId?: string;
   isNew: boolean;
 
-  // Mental/Resilience System (optional)
-  mental?: boolean; // True if system uses Mental/Panic mechanic
-  mentalName?: string; // Name of the stat (e.g., "Sanity", "Grit", "Courage")
-  mentalConditions?: MentalConditionType[]; // Mental-specific conditions for this system
-  mentalTiers?: Array<{
-    minPercentage: number;
-    maxPercentage: number;
-    condition: string;
-  }>;
+  // Timestamps (required for tracking)
+  createdAt: string;
+  updatedAt: string;
 
-  // Styling Options
-  backgroundColorFamily?: string; // Background color family (e.g., "gray", "slate", "zinc")
-  primaryColorFamily?: string; // Primary color family for accents and highlights
-  headerFontFamily?: string; // Header/headline font family (e.g., "rubik", "nunito-sans")
-  bodyFontFamily?: string; // Body text font family (e.g., "rubik", "nunito-sans")
+  // Background image
+  backgroundImageId?: string;
+
+  // 1. Introduction - System overview and welcome content
+  introduction: SystemIntroduction;
+
+  // 2. Character - Character creation, races, roles, progression
+  character: SystemCharacterType;
+
+  // 3. Gameplay - Core mechanics, abilities, skills, subsystems
+  gameplay: SystemGameplay;
+
+  // 4. Guide - GM-facing content and resources
+  guide: SystemGuide;
 }

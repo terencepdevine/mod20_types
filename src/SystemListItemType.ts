@@ -1,0 +1,50 @@
+/**
+ * Kinds of system-defined lists. Each system defines its own items for every kind
+ * (seeded with 5e defaults), and other entities pick from them.
+ *
+ * Values are URL-safe: they double as the route segment
+ * (/systems/:systemSlug/lists/:kind).
+ */
+export type SystemListKind =
+  | "creature-types"
+  | "sizes"
+  | "movement-types"
+  | "sense-types"
+  | "damage-types"
+  | "conditions"
+  | "weapon-proficiencies"
+  | "armor-proficiencies"
+  | "tool-proficiencies";
+
+/**
+ * A system list item as returned by the API.
+ */
+export interface SystemListItemType {
+  id: string;
+  name: string;
+  slug: string;
+  order: number;
+  description?: string; // Rich text HTML (e.g. the rules of a sense)
+  kind: SystemListKind;
+  system: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+/**
+ * One item in a list save request. Items with an id are updated, items without
+ * one are created, and existing items left out of the request are deleted.
+ * Order comes from the item's position in the request.
+ */
+export interface SystemListItemInput {
+  id?: string;
+  name: string;
+  description?: string; // Rich text HTML (e.g. the rules of a sense)
+}
+
+/**
+ * Request body for saving a whole list (PUT /systems/:systemSlug/lists/:kind).
+ */
+export interface SystemListInput {
+  items: SystemListItemInput[];
+}

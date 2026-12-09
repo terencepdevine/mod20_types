@@ -15,4 +15,10 @@ export interface SystemNavigationItemType {
 export interface SystemNavigationChildType {
   name: string;
   slug: string;
+  children?: SystemNavigationGrandchildType[];
+}
+
+export interface SystemNavigationGrandchildType {
+  name: string;
+  slug: string;
 }
