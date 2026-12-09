@@ -27,6 +27,9 @@ export interface SystemListItemType {
   description?: string; // Rich text HTML (e.g. the rules of a sense)
   kind: SystemListKind;
   system: string;
+  // The list's default item, for kinds that have one (movement-types: the
+  // type shown simply as "Speed", Walk in 5e). At most one per list.
+  isDefault?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -40,6 +43,7 @@ export interface SystemListItemInput {
   id?: string;
   name: string;
   description?: string; // Rich text HTML (e.g. the rules of a sense)
+  isDefault?: boolean; // Only for kinds with a default (movement-types)
 }
 
 /**

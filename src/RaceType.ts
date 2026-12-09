@@ -15,11 +15,6 @@ import { ProficiencyGrantInput, ProficiencyGrantType } from './ProficiencyGrant'
 export interface RaceFields {
   name: string;
   introduction?: string;
-  speedWalking?: number;
-  speedFlying?: number;
-  speedSwimming?: number;
-  speedClimbing?: number;
-  speedBurrowing?: number;
   features_description?: string;
   images?: Array<{
     imageId: string;
@@ -49,6 +44,71 @@ export interface RaceLoreSectionInput {
   title: string;
   body?: string;
   order: number;
+}
+
+/**
+ * One way a race moves, using a type from the system's movement-types list.
+ * The speed is either a number of feet, or equal to another of the race's
+ * movements ("Climb Speed equal to your Speed"). Each type appears once per
+ * race, and equalTo names a type in the same list that has a numeric speed.
+ */
+export interface RaceMovementInput {
+  id?: string; // Sent to keep an existing entry
+  movementType: string; // Movement type item id
+  speed?: number; // Whole feet, 0 or more; set this or equalTo
+  equalTo?: string; // Movement type item id of another entry
+  note?: string; // Plain text, e.g. "only while not wearing heavy armor"
+  order: number;
+}
+
+export interface RaceMovementType {
+  id: string;
+  movementType: SystemListItemType;
+  speed?: number;
+  equalTo?: string; // Movement type item id of another entry
+  note?: string;
+  order: number;
+}
+
+/**
+ * What one lineage option grants at a character level (plain text),
+ * e.g. level 3: "You can cast Faerie Fire."
+ */
+export interface RaceLineageLevel {
+  level: number; // 1 to the system's max level
+  text: string;
+}
+
+/**
+ * One option of a lineage choice, e.g. Drow, High Elf or Wood Elf.
+ * Levels are in ascending order, each level once.
+ */
+export interface RaceLineageOptionType {
+  id: string; // Stable across edits, so a character can record its pick
+  name: string;
+  description?: string; // Plain text
+  levels: RaceLineageLevel[];
+}
+
+/**
+ * A small in-page choice (2024 style), shown as a table with a row per option
+ * and a column per level, e.g. Elven Lineage. Bigger variants are subraces,
+ * with their own pages.
+ */
+export interface RaceLineageType {
+  id: string;
+  name: string;
+  description?: string; // Rich text HTML, shown above the table
+  options: RaceLineageOptionType[]; // At least two
+}
+
+export interface RaceLineageOptionInput extends Omit<RaceLineageOptionType, "id"> {
+  id?: string; // Sent to keep an existing option
+}
+
+export interface RaceLineageInput extends Omit<RaceLineageType, "id" | "options"> {
+  id?: string; // Sent to keep an existing lineage
+  options: RaceLineageOptionInput[];
 }
 
 /**
@@ -162,6 +222,8 @@ export interface RaceInput extends RaceFields {
   traits?: RaceTraitInput[];
   // Senses in display order, each from the system's sense-types list, once
   senses?: RaceSenseInput[];
+  // Movements; the API sorts by order and renumbers from 0
+  movement?: RaceMovementInput[];
   // Damage defenses, each from the system's damage-types list
   resistances?: RaceDamageDefenseInput[];
   immunities?: RaceDamageDefenseInput[];
@@ -171,6 +233,8 @@ export interface RaceInput extends RaceFields {
   conditionImmunities?: RaceConditionDefenseInput[];
   // Lore sections, at most 20
   lore?: RaceLoreSectionInput[];
+  // In-page lineage choices, at most 5, in display order
+  lineages?: RaceLineageInput[];
   // Makes this race a subrace of another race in the same system. Subraces are
   // one level deep: the parent can't be a subrace, and a race with subraces
   // can't become one.
@@ -196,7 +260,8 @@ export interface RaceSummaryType {
  * (minus hiddenParentTraits) followed by its own. Defenses are inherited as
  * groups: a subrace with no damage defenses (resistances, immunities and
  * vulnerabilities) shows its parent's, and likewise for condition defenses.
- * A subrace with no lore sections shows its parent's.
+ * A subrace with no lore sections shows its parent's, and likewise lineages
+ * and movement.
  */
 export interface RaceType extends RaceFields {
   id: string;
@@ -206,12 +271,14 @@ export interface RaceType extends RaceFields {
   size: RaceSizeType;
   traits: RaceTraitType[];
   senses: RaceSenseType[];
+  movement: RaceMovementType[]; // In order
   resistances: RaceDamageDefenseType[];
   immunities: RaceDamageDefenseType[];
   vulnerabilities: RaceDamageDefenseType[];
   conditionAdvantages: RaceConditionDefenseType[];
   conditionImmunities: RaceConditionDefenseType[];
   lore: RaceLoreSectionType[]; // In order
+  lineages: RaceLineageType[]; // In display order
   parentRace: RaceSummaryType | null;
   hiddenParentTraits: string[]; // Trait ids
   subraces: RaceSummaryType[]; // Sorted by name; empty for a subrace

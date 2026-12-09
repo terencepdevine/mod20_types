@@ -4,6 +4,24 @@ import { SystemGameplay } from "./SystemGameplay";
 import { SystemGuide } from "./SystemGuide";
 
 /**
+ * What a system calls one kind of entity, for display only. A missing plural
+ * is derived from the singular.
+ */
+export interface SystemEntityLabel {
+  singular?: string; // e.g. "Species"; max 30 characters
+  plural?: string; // e.g. "Species"; max 30 characters
+}
+
+/**
+ * Display names a system chooses for its entities (e.g. races called
+ * "Species" or "Chassis"). Code, routes and data keep the built-in names.
+ * Missing labels fall back to the defaults ("Race" / "Races").
+ */
+export interface SystemLabels {
+  race?: SystemEntityLabel;
+}
+
+/**
  * Complete RPG system definition
  * Organized into sections mirroring traditional RPG book structure
  */
@@ -20,6 +38,9 @@ export interface SystemType {
 
   // Background image
   backgroundImageId?: string;
+
+  // Display names for entities (only the ones the system sets)
+  labels?: SystemLabels;
 
   // 1. Introduction - System overview and welcome content
   introduction: SystemIntroduction;

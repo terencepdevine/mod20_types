@@ -2,7 +2,7 @@
   "main": "./index.js",
   "types": "./index.d.ts",
   "name": "@mod20/types",
-  "version": "0.1.4",
+  "version": "0.1.7",
   "private": false,
   "license": "MIT",
   "files": [
