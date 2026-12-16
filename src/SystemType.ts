@@ -30,7 +30,6 @@ export interface SystemType {
   id: string;
   name: string;
   slug: string;
-  isNew: boolean;
 
   // Timestamps (required for tracking)
   createdAt: string;
