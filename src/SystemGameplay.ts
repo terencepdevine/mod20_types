@@ -1,4 +1,3 @@
-import { MentalSystem } from "./MentalSystem";
 import { AbilityType } from "./AbilityType";
 import { SkillType } from "./SkillType";
 import { LanguageType } from "./LanguageType";
@@ -25,9 +24,6 @@ export interface SystemGameplay {
 
   // Available languages in this system (e.g., Common, Elvish, Dwarvish)
   languages?: LanguageType[];
-
-  // Optional mental/resilience subsystem
-  mentalSystem?: MentalSystem;
 
   // TODO: Add additional gameplay systems
   // - Combat rules
