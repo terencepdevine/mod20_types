@@ -14,11 +14,15 @@ export interface SystemEntityLabel {
 
 /**
  * Display names a system chooses for its entities (e.g. races called
- * "Species" or "Chassis"). Code, routes and data keep the built-in names.
- * Missing labels fall back to the defaults ("Race" / "Races").
+ * "Species" or "Chassis", roles called "Class"). Code, routes and data keep
+ * the built-in names. Missing labels fall back to the defaults ("Race" /
+ * "Races", "Role" / "Roles", "Subrole" / "Subroles").
  */
 export interface SystemLabels {
   race?: SystemEntityLabel;
+  role?: SystemEntityLabel;
+  // Subroles don't exist yet; the label is stored for when they do
+  subrole?: SystemEntityLabel;
 }
 
 /**
