@@ -39,7 +39,7 @@ export interface ChoiceProficiencyGrant<Option> {
 
 /**
  * A grant of proficiencies, shared by everything that grants them
- * (race traits now; roles later). Options are ids in requests and
+ * (race traits and roles). Options are ids in requests and
  * populated in responses.
  */
 export type ProficiencyGrant<Option> =

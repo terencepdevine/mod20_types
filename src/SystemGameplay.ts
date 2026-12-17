@@ -7,14 +7,21 @@ import { LanguageType } from "./LanguageType";
  * Contains core game systems, abilities, skills, and optional subsystems
  */
 export interface SystemGameplay {
-  // Maximum character level for this system (e.g., 20 for D&D 5e).
-  // Always present: the API defaults it to 20.
+  // Maximum character level for this system, 1 to 100 (e.g. 5 for a horror
+  // game, 20 for D&D 5e). Always present: a new system starts at 20.
+  // Everything gained at a level must stay within it.
   maxLevel: number;
 
-  // Proficiency bonus progression by level (array indexed by level-1)
-  // E.g., [2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6,6,6] for D&D 5e levels 1-20
-  // Roles can override this with their own progression if needed
-  proficiencyBonus?: number[];
+  // Proficiency bonus by level, indexed by level - 1: one whole number from
+  // 0 to 20 per level, so its length is maxLevel. Always present: the API
+  // defaults it to the 5e progression (+2 at levels 1-4 up to +6 at 17-20,
+  // then +6 for every level past 20). When maxLevel changes it is padded with
+  // its last value or trimmed.
+  proficiencyBonus: number[];
+
+  // The ability whose modifier adds to hit points (Constitution in 5e).
+  // Always present; null when the system has none. Saved as an ability id.
+  hitPointAbility: AbilityType | null;
 
   // Core abilities used in this system (e.g., Strength, Dexterity, Constitution)
   abilities?: AbilityType[];

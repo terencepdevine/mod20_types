@@ -1,9 +1,24 @@
-import { SkillType } from "./SkillType";
 import { AbilityType } from "./AbilityType";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatureType } from "./FeatureType";
+import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
 
-export type RoleHitDice = 4 | 6 | 8 | 10 | 12;
+/** The die rolled for a role's hit points per level (d4 to d12). */
+export type RoleHitDie = 4 | 6 | 8 | 10 | 12;
+
+/**
+ * How a role's primary abilities combine: "any" reads "Strength or
+ * Dexterity" (Fighter), "all" reads "Dexterity and Wisdom" (Monk).
+ */
+export type PrimaryAbilityMode = "all" | "any";
+
+/** A role's primary abilities, as ability ids (requests) or abilities (responses). */
+export interface RolePrimaryAbilities<TAbility> {
+  /** 1 to 3 distinct abilities of the system, in display order. */
+  abilities: TAbility[];
+  /** "any": one of them; "all": every one. */
+  mode: PrimaryAbilityMode;
+}
 
 /**
  * Scalar fields shared by every Role representation
@@ -13,7 +28,7 @@ export type RoleHitDice = 4 | 6 | 8 | 10 | 12;
 export interface RoleFields {
   name: string;
   introduction?: string;
-  hp_dice: RoleHitDice;
+  hitDie: RoleHitDie;
   images?: Array<{ imageId: string; orderby: number }>;
   backgroundImageId?: string | null;
   characterSheets?: DownloadableFileType[];
@@ -23,11 +38,13 @@ export interface RoleFields {
  * Role request payload (create / update).
  * References are sent as ids. The system always comes from the URL.
  */
-export interface RoleInput extends Omit<RoleFields, "hp_dice"> {
-  hp_dice?: RoleHitDice;
-  primaryAbility?: string | null;
+export interface RoleInput extends Omit<RoleFields, "hitDie"> {
+  hitDie?: RoleHitDie;
+  primaryAbilities?: RolePrimaryAbilities<string>;
+  // Saving throw proficiencies: abilities of the system, all granted
   savingThrows?: string[];
-  skills?: string[];
+  // Skill, weapon, armor and tool proficiencies: fixed, or "choose N"
+  proficiencies?: ProficiencyGrantInput[];
 }
 
 /**
@@ -37,9 +54,9 @@ export interface RoleType extends RoleFields {
   id: string;
   slug: string;
   system: string;
-  primaryAbility?: AbilityType | null;
+  primaryAbilities: RolePrimaryAbilities<AbilityType>;
   savingThrows: AbilityType[];
-  skills: SkillType[];
+  proficiencies: ProficiencyGrantType[];
   // Level-gated features; only populated when a single role is requested
   features?: FeatureType[];
   createdAt?: string;
