@@ -3,6 +3,15 @@ import { SkillType } from "./SkillType";
 import { LanguageType } from "./LanguageType";
 
 /**
+ * Whether characters can take levels in more than one role, and the ability
+ * score a role's multiclass prerequisites need (13 in 5e)
+ */
+export interface SystemMulticlassing {
+  enabled: boolean;
+  minimumScore: number; // A whole number from 1 to 30
+}
+
+/**
  * Gameplay mechanics and rules configuration
  * Contains core game systems, abilities, skills, and optional subsystems
  */
@@ -22,6 +31,10 @@ export interface SystemGameplay {
   // The ability whose modifier adds to hit points (Constitution in 5e).
   // Always present; null when the system has none. Saved as an ability id.
   hitPointAbility: AbilityType | null;
+
+  // Multiclassing rules. Always present: on, with a minimum score of 13, by
+  // default.
+  multiclassing: SystemMulticlassing;
 
   // Core abilities used in this system (e.g., Strength, Dexterity, Constitution)
   abilities?: AbilityType[];

@@ -21,6 +21,59 @@ export interface RolePrimaryAbilities<TAbility> {
 }
 
 /**
+ * What taking a role as a multiclass needs and gives. prerequisites are the
+ * abilities that need the system's multiclassing minimum score (1 to 3, any
+ * or all); none means the role's primary abilities. proficiencies are the
+ * (fewer) proficiencies gained when the role isn't the first.
+ */
+export interface RoleMulticlass<TAbility, TGrant> {
+  prerequisites?: RolePrimaryAbilities<TAbility>;
+  proficiencies: TGrant[];
+}
+
+/**
+ * The multiclass rules in a request. null prerequisites clears them (back to
+ * the primary abilities).
+ */
+export interface RoleMulticlassInput {
+  prerequisites?: RolePrimaryAbilities<string> | null;
+  proficiencies?: ProficiencyGrantInput[];
+}
+
+export type RoleMulticlassType = RoleMulticlass<AbilityType, ProficiencyGrantType>;
+
+/**
+ * How a class table column's values are written:
+ * - number: a whole number of 0 or more (Rages: 2)
+ * - dice: NdM (Sneak Attack: 1d6, Martial Arts: 1d8)
+ * - bonus: +N or -N (Rage Damage: +2)
+ * - distance: N ft (Unarmored Movement: 10 ft)
+ * - text: up to 20 characters
+ */
+export type RoleColumnFormat = "number" | "dice" | "bonus" | "distance" | "text";
+
+/**
+ * A class-specific column of a role's class table (Rages, Sneak Attack,
+ * Focus Points). values has one entry per level of the system's max level
+ * (index = level - 1); "" means no value at that level (shown as a dash).
+ * The id is stable across edits, so other things can point at a column.
+ */
+export interface RoleColumn {
+  id: string;
+  name: string; // 1-40 characters, unique within the role
+  format: RoleColumnFormat;
+  values: string[];
+}
+
+/**
+ * A column in a request. Columns with an id keep it (it must be one of the
+ * role's columns); columns without one are new.
+ */
+export interface RoleColumnInput extends Omit<RoleColumn, "id"> {
+  id?: string;
+}
+
+/**
  * Scalar fields shared by every Role representation
  * (request payloads, API responses and the database document).
  * Reference fields live on RoleInput / RoleType.
@@ -45,6 +98,9 @@ export interface RoleInput extends Omit<RoleFields, "hitDie"> {
   savingThrows?: string[];
   // Skill, weapon, armor and tool proficiencies: fixed, or "choose N"
   proficiencies?: ProficiencyGrantInput[];
+  // Class table columns, at most 10, in display order
+  columns?: RoleColumnInput[];
+  multiclass?: RoleMulticlassInput;
 }
 
 /**
@@ -57,6 +113,9 @@ export interface RoleType extends RoleFields {
   primaryAbilities: RolePrimaryAbilities<AbilityType>;
   savingThrows: AbilityType[];
   proficiencies: ProficiencyGrantType[];
+  // Class table columns in display order
+  columns: RoleColumn[];
+  multiclass: RoleMulticlassType;
   // Level-gated features; only populated when a single role is requested
   features?: FeatureType[];
   createdAt?: string;

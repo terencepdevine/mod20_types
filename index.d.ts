@@ -8,6 +8,7 @@ export * from "./src/PdfType";
 export * from "./src/ProficiencyGrant";
 export * from "./src/RaceType";
 export * from "./src/RoleType";
+export * from "./src/ScalingAmount";
 export * from "./src/SkillType";
 export * from "./src/SystemType";
 export * from "./src/SystemCharacterType";
