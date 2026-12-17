@@ -14,6 +14,7 @@ export type SystemListKind =
   | "conditions"
   | "weapon-proficiencies"
   | "armor-proficiencies"
+  | "tool-groups"
   | "tool-proficiencies";
 
 /**
@@ -30,6 +31,9 @@ export interface SystemListItemType {
   // The list's default item, for kinds that have one (movement-types: the
   // type shown simply as "Speed", Walk in 5e). At most one per list.
   isDefault?: boolean;
+  // tool-proficiencies only: the tool's group, a tool-groups item id
+  // (Lute: Musical Instruments)
+  group?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -44,6 +48,7 @@ export interface SystemListItemInput {
   name: string;
   description?: string; // Rich text HTML (e.g. the rules of a sense)
   isDefault?: boolean; // Only for kinds with a default (movement-types)
+  group?: string; // tool-proficiencies only: a tool-groups item id
 }
 
 /**

@@ -1,3 +1,8 @@
+import { AbilityType } from "./AbilityType";
+import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
+import { TraitRecharge } from "./RaceType";
+import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
+
 /**
  * Generic feature that can be attached to various entities (roles, races, backgrounds, etc.)
  *
@@ -16,6 +21,67 @@
  * Will expand to "Background", "Feat", etc.
  */
 export type FeatureEntityType = "Role" | "Subrole" | "Race";
+
+/**
+ * How often a feature can be used. recharge is the rest that restores every
+ * use. A long rest feature can also regain some uses on a short rest.
+ * Rage: { amount: Rages column, recharge: longRest, shortRestRegain: 1 }.
+ * Bardic Inspiration: { amount: Charisma modifier (minimum 1), recharge: longRest }.
+ */
+export interface FeatureUses<Ability> {
+  amount: ScalingAmount<Ability>;
+  recharge: TraitRecharge;
+  // Long rest features only: uses regained on a short rest
+  shortRestRegain?: ScalingAmount<Ability>;
+}
+
+export type FeatureUsesInput = FeatureUses<string>;
+export type FeatureUsesType = FeatureUses<AbilityType>;
+
+/**
+ * One option of a feature choice (a Fighting Style, a Metamagic option, an
+ * Eldritch Invocation). The id is stable across edits, so a character can
+ * record its pick.
+ */
+export interface FeatureChoiceOption {
+  id: string;
+  name: string; // 1-80 characters, unique within the choice
+  description?: string; // Rich text HTML
+  // Lowest character level the option can be picked at, from the feature's
+  // level to the system's max level (Invocations: level 5+)
+  minLevel?: number;
+  // Plain text, up to 200 characters: "Pact of the Blade"
+  prerequisite?: string;
+}
+
+/**
+ * A choice a feature offers: pick count of its options. "Choose 2 Metamagic
+ * options"; Eldritch Invocations counts a class table column. Ids are stable
+ * across edits.
+ */
+export interface FeatureChoice<Ability> {
+  id: string;
+  name: string; // 1-80 characters, unique within the feature
+  count: ScalingAmount<Ability>;
+  options: FeatureChoiceOption[]; // 1 to 60
+}
+
+export type FeatureChoiceType = FeatureChoice<AbilityType>;
+
+/**
+ * A choice in a request. Choices and options with an id keep it; those
+ * without one are new.
+ */
+export interface FeatureChoiceOptionInput extends Omit<FeatureChoiceOption, "id"> {
+  id?: string;
+}
+
+export interface FeatureChoiceInput {
+  id?: string;
+  name: string;
+  count: ScalingAmountInput;
+  options: FeatureChoiceOptionInput[];
+}
 
 export interface FeatureType {
   id: string;
@@ -36,8 +102,36 @@ export interface FeatureType {
   // Optional ordering for display (within a level or entity)
   order?: number;
 
+  uses?: FeatureUsesType;
+  // Proficiencies or expertise the feature grants
+  proficiencies: ProficiencyGrantType[];
+  // Id of an earlier feature (same owner, lower level) this one improves:
+  // Improved Brutal Strike improves Brutal Strike
+  improves?: string;
+  // Whether the name appears in the class table's Features column
+  showInTable: boolean;
+  // Choices the feature offers (Fighting Style, Metamagic), at most 5
+  choices: FeatureChoiceType[];
+
   createdAt?: string;
   updatedAt?: string;
+}
+
+/**
+ * Feature request payload (create / update). The owner and system come from
+ * the URL. A create needs a name and, for levelled owners, a level. null
+ * clears uses and improves.
+ */
+export interface FeatureInput {
+  name?: string;
+  description?: string | null;
+  level?: number;
+  order?: number;
+  uses?: FeatureUsesInput | null;
+  proficiencies?: ProficiencyGrantInput[];
+  improves?: string | null;
+  showInTable?: boolean;
+  choices?: FeatureChoiceInput[];
 }
 
 /**
