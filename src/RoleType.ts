@@ -2,6 +2,8 @@ import { AbilityType } from "./AbilityType";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatureType } from "./FeatureType";
 import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
+import { StartingEquipmentInput, StartingEquipmentType } from "./StartingEquipment";
+import { SubroleSummary } from "./SubroleType";
 
 /** The die rolled for a role's hit points per level (d4 to d12). */
 export type RoleHitDie = 4 | 6 | 8 | 10 | 12;
@@ -101,6 +103,11 @@ export interface RoleInput extends Omit<RoleFields, "hitDie"> {
   // Class table columns, at most 10, in display order
   columns?: RoleColumnInput[];
   multiclass?: RoleMulticlassInput;
+  // The level the subrole is chosen at, 1 to the system's max level
+  // (3 by default, or the max level when that is lower)
+  subroleLevel?: number;
+  // Options to choose from (1 to 4); null removes them
+  startingEquipment?: StartingEquipmentInput | null;
 }
 
 /**
@@ -116,6 +123,16 @@ export interface RoleType extends RoleFields {
   // Class table columns in display order
   columns: RoleColumn[];
   multiclass: RoleMulticlassType;
+  // The level the subrole is chosen at (Martial Archetype at 3)
+  subroleLevel: number;
+  // The role's subroles, sorted by name
+  subroles: SubroleSummary[];
+  // Distinct levels, ascending, where any of the role's subroles gains a
+  // feature shown in the class table ("Subrole feature" in the Features
+  // column). Only on a single role request.
+  subroleFeatureLevels?: number[];
+  // What a character of the role starts with; none when not set
+  startingEquipment?: StartingEquipmentType;
   // Level-gated features; only populated when a single role is requested
   features?: FeatureType[];
   createdAt?: string;

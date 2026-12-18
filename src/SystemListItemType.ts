@@ -12,10 +12,23 @@ export type SystemListKind =
   | "sense-types"
   | "damage-types"
   | "conditions"
+  | "weapon-categories"
+  | "weapon-properties"
+  | "mastery-properties"
   | "weapon-proficiencies"
+  | "armor-categories"
   | "armor-proficiencies"
   | "tool-groups"
-  | "tool-proficiencies";
+  | "tool-proficiencies"
+  | "gear-categories";
+
+/**
+ * Fields that link a list item to an item of another list, each used by one
+ * kind: tool-proficiencies -> tool-groups (group), weapon-proficiencies ->
+ * weapon-categories (weaponCategory), armor-proficiencies -> armor-categories
+ * (armorCategory). "Martial Weapons" links to Martial: every Martial weapon.
+ */
+export type SystemListLinkField = "group" | "weaponCategory" | "armorCategory";
 
 /**
  * A system list item as returned by the API.
@@ -34,6 +47,11 @@ export interface SystemListItemType {
   // tool-proficiencies only: the tool's group, a tool-groups item id
   // (Lute: Musical Instruments)
   group?: string;
+  // weapon-proficiencies only: a weapon-categories item id (Martial Weapons:
+  // Martial)
+  weaponCategory?: string;
+  // armor-proficiencies only: an armor-categories item id (Shields: Shield)
+  armorCategory?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -49,6 +67,8 @@ export interface SystemListItemInput {
   description?: string; // Rich text HTML (e.g. the rules of a sense)
   isDefault?: boolean; // Only for kinds with a default (movement-types)
   group?: string; // tool-proficiencies only: a tool-groups item id
+  weaponCategory?: string; // weapon-proficiencies only: a weapon-categories item id
+  armorCategory?: string; // armor-proficiencies only: an armor-categories item id
 }
 
 /**

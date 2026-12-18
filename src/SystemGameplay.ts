@@ -12,6 +12,54 @@ export interface SystemMulticlassing {
 }
 
 /**
+ * A coin of the system. value is how many of the smallest coin one is worth
+ * (5e, in copper: CP 1, SP 10, EP 50, GP 100, PP 1000), so every value is a
+ * whole number and the smallest is 1. The id is stable across edits: prices
+ * are stored against it.
+ */
+export interface SystemCurrency {
+  id: string;
+  name: string; // 1-30 characters, unique in the system
+  abbreviation: string; // 1-5 characters, unique in the system: "GP"
+  value: number; // A whole number of 1 or more
+}
+
+/**
+ * A currency in a gameplay save. Currencies with an id keep it (it must be
+ * one of the system's); those without are new. Exactly one is the display
+ * currency (prices are shown in it by default).
+ */
+export interface SystemCurrencyInput extends Omit<SystemCurrency, "id"> {
+  id?: string;
+  display?: boolean;
+}
+
+/**
+ * A unit of measurement: { name: "foot", abbreviation: "ft" }
+ */
+export interface SystemUnit {
+  name: string; // 1-20 characters
+  abbreviation: string; // 1-5 characters
+}
+
+/**
+ * The system's units: distances (speeds, ranges, class table distance
+ * columns) and weights (equipment)
+ */
+export interface SystemUnits {
+  distance: SystemUnit; // 5e: foot, ft
+  weight: SystemUnit; // 5e: pound, lb
+}
+
+/**
+ * An amount of a currency: { amount: 15, currency: <GP id> } reads "15 GP"
+ */
+export interface Price {
+  amount: number;
+  currency: string; // SystemCurrency id
+}
+
+/**
  * Gameplay mechanics and rules configuration
  * Contains core game systems, abilities, skills, and optional subsystems
  */
@@ -35,6 +83,16 @@ export interface SystemGameplay {
   // Multiclassing rules. Always present: on, with a minimum score of 13, by
   // default.
   multiclassing: SystemMulticlassing;
+
+  // Coins, from the smallest. Always present: the 5e coins by default. Saved
+  // as SystemCurrencyInput[].
+  currencies: SystemCurrency[];
+  // The id of the currency prices are shown in by default (GP in 5e). Saved
+  // through SystemCurrencyInput.display.
+  displayCurrency: string;
+
+  // Always present: feet and pounds by default
+  units: SystemUnits;
 
   // Core abilities used in this system (e.g., Strength, Dexterity, Constitution)
   abilities?: AbilityType[];

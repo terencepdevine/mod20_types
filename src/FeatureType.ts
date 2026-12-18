@@ -1,5 +1,6 @@
 import { AbilityType } from "./AbilityType";
-import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
+import { ProficiencyGrantInput, ProficiencyGrantType, ProficiencyOptionType } from "./ProficiencyGrant";
+import { WeaponKind } from "./EquipmentType";
 import { TraitRecharge } from "./RaceType";
 import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
 
@@ -17,7 +18,6 @@ import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
  */
 /**
  * Mongoose model names that can own features.
- * Subroles don't exist yet; their features are allowed for when they do.
  * Will expand to "Background", "Feat", etc.
  */
 export type FeatureEntityType = "Role" | "Subrole" | "Race";
@@ -83,6 +83,21 @@ export interface FeatureChoiceInput {
   options: FeatureChoiceOptionInput[];
 }
 
+/**
+ * Weapon Mastery a feature grants: the mastery properties of count kinds of
+ * weapons, chosen from the categories (and, optionally, only melee or only
+ * ranged ones). 2024 Fighter: count from a Weapon Mastery column, Simple and
+ * Martial. Barbarian: 2 rising to 4, Simple and Martial melee.
+ */
+export interface FeatureWeaponMastery<Ability, Category> {
+  count: ScalingAmount<Ability>;
+  categories: Category[]; // weapon-categories items, at least one
+  kind?: WeaponKind;
+}
+
+export type FeatureWeaponMasteryInput = FeatureWeaponMastery<string, string>;
+export type FeatureWeaponMasteryType = FeatureWeaponMastery<AbilityType, ProficiencyOptionType>;
+
 export interface FeatureType {
   id: string;
   name: string;
@@ -112,6 +127,7 @@ export interface FeatureType {
   showInTable: boolean;
   // Choices the feature offers (Fighting Style, Metamagic), at most 5
   choices: FeatureChoiceType[];
+  weaponMastery?: FeatureWeaponMasteryType;
 
   createdAt?: string;
   updatedAt?: string;
@@ -120,7 +136,7 @@ export interface FeatureType {
 /**
  * Feature request payload (create / update). The owner and system come from
  * the URL. A create needs a name and, for levelled owners, a level. null
- * clears uses and improves.
+ * clears uses, improves and weaponMastery.
  */
 export interface FeatureInput {
   name?: string;
@@ -132,6 +148,7 @@ export interface FeatureInput {
   improves?: string | null;
   showInTable?: boolean;
   choices?: FeatureChoiceInput[];
+  weaponMastery?: FeatureWeaponMasteryInput | null;
 }
 
 /**
