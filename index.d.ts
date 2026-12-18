@@ -1,6 +1,7 @@
 export * from "./src/AbilityType";
 export * from "./src/ContextType";
 export * from "./src/DownloadableFileType";
+export * from "./src/EquipmentType";
 export * from "./src/FeatureType";
 export * from "./src/ImageType";
 export * from "./src/LanguageType";
@@ -10,6 +11,8 @@ export * from "./src/RaceType";
 export * from "./src/RoleType";
 export * from "./src/ScalingAmount";
 export * from "./src/SkillType";
+export * from "./src/StartingEquipment";
+export * from "./src/SubroleType";
 export * from "./src/SystemType";
 export * from "./src/SystemCharacterType";
 export * from "./src/SystemGameplay";
