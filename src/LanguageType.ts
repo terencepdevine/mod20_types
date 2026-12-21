@@ -6,6 +6,9 @@ export interface LanguageInput {
   name: string;
   description?: string;
   order?: number;
+  // A language-categories list item id (2024: Standard or Rare). A language
+  // choice can offer a category: "Choose 2 Standard languages".
+  category?: string;
 }
 
 /**

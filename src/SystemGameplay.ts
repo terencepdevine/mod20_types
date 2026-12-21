@@ -1,6 +1,7 @@
 import { AbilityType } from "./AbilityType";
 import { SkillType } from "./SkillType";
 import { LanguageType } from "./LanguageType";
+import { ProficiencyGrantType } from "./ProficiencyGrant";
 
 /**
  * Whether characters can take levels in more than one role, and the ability
@@ -102,6 +103,12 @@ export interface SystemGameplay {
 
   // Available languages in this system (e.g., Common, Elvish, Dwarvish)
   languages?: LanguageType[];
+
+  // The languages every character knows, as language grants only. Always
+  // present. A new system starts with the 2024 default: Common, plus 2
+  // Standard languages of the player's choice. Saved as
+  // ProficiencyGrantInput[] (gameplay.startingLanguages).
+  startingLanguages: ProficiencyGrantType[];
 
   // TODO: Add additional gameplay systems
   // - Combat rules

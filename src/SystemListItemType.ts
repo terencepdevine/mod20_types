@@ -20,7 +20,9 @@ export type SystemListKind =
   | "armor-proficiencies"
   | "tool-groups"
   | "tool-proficiencies"
-  | "gear-categories";
+  | "gear-categories"
+  | "feat-categories"
+  | "language-categories";
 
 /**
  * Fields that link a list item to an item of another list, each used by one
