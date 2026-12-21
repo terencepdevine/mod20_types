@@ -1,9 +1,9 @@
 /**
- * What a proficiency grant is over. Skills are the system's skills; weapons,
- * armor and tools come from the system's weapon-proficiencies,
- * armor-proficiencies and tool-proficiencies lists.
+ * What a proficiency grant is over. Skills and languages are the system's
+ * skills and languages; weapons, armor and tools come from the system's
+ * weapon-proficiencies, armor-proficiencies and tool-proficiencies lists.
  */
-export type ProficiencyCategory = "skill" | "weapon" | "armor" | "tool";
+export type ProficiencyCategory = "skill" | "weapon" | "armor" | "tool" | "language";
 
 /**
  * A skill or list item a grant offers, as returned by the API.
@@ -37,14 +37,16 @@ export interface FixedProficiencyGrant<Option> {
  * With options, count is less than their number:
  * "Insight, Perception or Survival" (Elf: Keen Senses).
  * A tool choice can offer a tool group instead of options:
- * "Choose 3 Musical Instruments".
+ * "Choose 3 Musical Instruments", and a language choice a language
+ * category: "Choose 2 Standard languages".
  */
 export interface ChoiceProficiencyGrant<Option> {
   category: ProficiencyCategory;
   type: "choice";
   count: number;
   options: Option[];
-  // A tool-groups list item: choose from its tools (tool choices with no options)
+  // Choose from a group instead of options (choices with no options): a
+  // tool-groups item for tools, a language-categories item for languages
   group?: Option;
   // Expertise in the chosen ones (skill and tool grants only). With no
   // options or group: choose from those the character is already proficient
@@ -54,7 +56,8 @@ export interface ChoiceProficiencyGrant<Option> {
 
 /**
  * A grant of proficiencies, shared by everything that grants them
- * (race traits and roles). Options are ids in requests and
+ * (race traits, roles, subroles, features, feats and the system's starting
+ * languages). Options are ids in requests and
  * populated in responses.
  */
 export type ProficiencyGrant<Option> =

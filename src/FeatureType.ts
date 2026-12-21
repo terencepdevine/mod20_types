@@ -3,6 +3,7 @@ import { ProficiencyGrantInput, ProficiencyGrantType, ProficiencyOptionType } fr
 import { WeaponKind } from "./EquipmentType";
 import { TraitRecharge } from "./RaceType";
 import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
+import { FeatGrantInput, FeatGrantType } from "./FeatGrant";
 
 /**
  * Generic feature that can be attached to various entities (roles, races, backgrounds, etc.)
@@ -17,10 +18,10 @@ import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
  * - Null/undefined for race features (innate, no level requirement)
  */
 /**
- * Mongoose model names that can own features.
- * Will expand to "Background", "Feat", etc.
+ * Mongoose model names that can own features. Role and subrole features are
+ * gained at a level; race, feat and background features have none.
  */
-export type FeatureEntityType = "Role" | "Subrole" | "Race";
+export type FeatureEntityType = "Role" | "Subrole" | "Race" | "Feat" | "Background";
 
 /**
  * How often a feature can be used. recharge is the rest that restores every
@@ -104,7 +105,7 @@ export interface FeatureType {
   description?: string;
 
   // Level when this feature is gained (for role and subrole features)
-  // Null/undefined for features that aren't level-gated (race traits, background features)
+  // Null/undefined for features that aren't level-gated (race traits, feat benefits)
   level?: number;
 
   // Entity that owns this feature
@@ -128,6 +129,8 @@ export interface FeatureType {
   // Choices the feature offers (Fighting Style, Metamagic), at most 5
   choices: FeatureChoiceType[];
   weaponMastery?: FeatureWeaponMasteryType;
+  // Feats the feature grants (Fighting Style, Epic Boon), at most 5
+  featGrants: FeatGrantType[];
 
   createdAt?: string;
   updatedAt?: string;
@@ -149,14 +152,16 @@ export interface FeatureInput {
   showInTable?: boolean;
   choices?: FeatureChoiceInput[];
   weaponMastery?: FeatureWeaponMasteryInput | null;
+  featGrants?: FeatGrantInput[];
 }
 
 /**
  * One feature's place in a reorder request
- * (PATCH /systems/:systemSlug/roles/:sectionSlug/features/order).
+ * (PATCH .../features/order). Role and subrole features move within and
+ * between levels; a feat's features have no level, only an order.
  */
 export interface FeatureOrderInput {
   id: string;
-  level: number;
+  level?: number; // Required for role and subrole features, absent for a feat's
   order: number;
 }

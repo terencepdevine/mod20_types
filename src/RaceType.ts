@@ -2,6 +2,7 @@ import { TraitType } from './TraitType';
 import { DownloadableFileType } from './DownloadableFileType';
 import { SystemListItemType } from './SystemListItemType';
 import { ProficiencyGrantInput, ProficiencyGrantType } from './ProficiencyGrant';
+import { FeatGrantInput, FeatGrantType } from './FeatGrant';
 
 /**
  * Scalar fields shared by every Race representation
@@ -9,8 +10,8 @@ import { ProficiencyGrantInput, ProficiencyGrantType } from './ProficiencyGrant'
  * Reference fields live on RaceInput / RaceType.
  *
  * Flavour such as age, alignment or languages isn't mechanics; it goes in
- * lore sections. Ability score bonuses are not part of a race; they will
- * belong to a future Background entity.
+ * lore sections. Ability score increases are not part of a race; they belong
+ * to a background (BackgroundType).
  */
 export interface RaceFields {
   name: string;
@@ -151,11 +152,13 @@ export interface RaceTraitLink {
 export interface RaceTraitInput extends RaceTraitLink {
   trait: string; // Trait id
   proficiencies?: ProficiencyGrantInput[]; // What the trait grants on this race
+  featGrants?: FeatGrantInput[]; // Feats it grants on this race (Human: Versatile)
 }
 
 export interface RaceTraitType extends RaceTraitLink {
   trait: TraitType;
   proficiencies: ProficiencyGrantType[];
+  featGrants: FeatGrantType[];
 }
 
 /**

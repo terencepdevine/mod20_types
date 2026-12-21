@@ -17,13 +17,16 @@ export interface SystemEntityLabel {
  * "Species" or "Chassis", roles called "Class", equipment called "Gear").
  * Code, routes and data keep the built-in names. Missing labels fall back to
  * the defaults ("Race" / "Races", "Role" / "Roles", "Subrole" / "Subroles",
- * "Equipment" / "Equipment").
+ * "Equipment" / "Equipment", "Feat" / "Feats", "Background" / "Backgrounds";
+ * a sci-fi system might call backgrounds "Origin").
  */
 export interface SystemLabels {
   race?: SystemEntityLabel;
   role?: SystemEntityLabel;
   subrole?: SystemEntityLabel;
   equipment?: SystemEntityLabel;
+  feat?: SystemEntityLabel;
+  background?: SystemEntityLabel;
 }
 
 /**
