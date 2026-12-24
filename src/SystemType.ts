@@ -1,6 +1,8 @@
 import { SystemIntroduction } from "./SystemIntroduction";
 import { SystemCharacterType } from "./SystemCharacterType";
-import { SystemGameplay } from "./SystemGameplay";
+import { SystemCurrencyInput, SystemGameplay, SystemMulticlassing, SystemUnits } from "./SystemGameplay";
+import { LanguageInput } from "./LanguageType";
+import { ProficiencyGrantInput } from "./ProficiencyGrant";
 import { SystemGuide } from "./SystemGuide";
 
 /**
@@ -60,4 +62,42 @@ export interface SystemType {
 
   // 4. Guide - GM-facing content and resources
   guide: SystemGuide;
+}
+
+/** The introduction section in a system create or update */
+export interface SystemIntroductionInput {
+  excerpt?: string; // Plain text
+  introduction?: string | null; // Rich text HTML; null or empty clears it
+  featuredImageId?: string | null; // Images from the system's media library
+  thumbnailImageId?: string | null;
+}
+
+/**
+ * The gameplay settings in a system create or update. Each one left out
+ * keeps its stored value. Abilities and skills are saved through their own
+ * endpoints.
+ */
+export interface SystemGameplayInput {
+  maxLevel?: number; // 1 to 100
+  proficiencyBonus?: number[]; // One per level, 0 to 20
+  hitPointAbility?: string | null; // An ability id of this system (updates only)
+  multiclassing?: Partial<SystemMulticlassing>;
+  currencies?: SystemCurrencyInput[]; // Replace the stored ones
+  units?: Partial<SystemUnits>;
+  startingLanguages?: ProficiencyGrantInput[]; // Language grants only (updates only)
+  // The whole language list, in order; languages sent with an id keep it (updates only)
+  languages?: Array<Omit<LanguageInput, "order"> & { id?: string }>;
+}
+
+/**
+ * A system create or update request. Only these fields are read: the slug
+ * comes from the name, and the character data, ids and timestamps can't be
+ * set by a request.
+ */
+export interface SystemInput {
+  name?: string; // Required on create
+  backgroundImageId?: string | null;
+  labels?: SystemLabels | null; // Replaces the stored labels; none set removes them
+  introduction?: SystemIntroductionInput;
+  gameplay?: SystemGameplayInput;
 }
