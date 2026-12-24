@@ -22,7 +22,9 @@ export type SystemListKind =
   | "tool-proficiencies"
   | "gear-categories"
   | "feat-categories"
-  | "language-categories";
+  | "language-categories"
+  | "time-units"
+  | "area-shapes";
 
 /**
  * Fields that link a list item to an item of another list, each used by one
@@ -31,6 +33,13 @@ export type SystemListKind =
  * (armorCategory). "Martial Weapons" links to Martial: every Martial weapon.
  */
 export type SystemListLinkField = "group" | "weaponCategory" | "armorCategory";
+
+/**
+ * What a time-units item measures: an action type (Action, Bonus Action), a
+ * reaction (an action type that needs a trigger), or a length of time
+ * (Minute, Hour). Casting times use any; durations use lengths.
+ */
+export type TimeUnitKind = "action" | "reaction" | "length";
 
 /**
  * A system list item as returned by the API.
@@ -46,6 +55,8 @@ export interface SystemListItemType {
   // The list's default item, for kinds that have one (movement-types: the
   // type shown simply as "Speed", Walk in 5e). At most one per list.
   isDefault?: boolean;
+  // time-units only: an action type, a reaction or a length of time
+  timeKind?: TimeUnitKind;
   // tool-proficiencies only: the tool's group, a tool-groups item id
   // (Lute: Musical Instruments)
   group?: string;
@@ -68,6 +79,7 @@ export interface SystemListItemInput {
   name: string;
   description?: string; // Rich text HTML (e.g. the rules of a sense)
   isDefault?: boolean; // Only for kinds with a default (movement-types)
+  timeKind?: TimeUnitKind; // time-units only, and required there
   group?: string; // tool-proficiencies only: a tool-groups item id
   weaponCategory?: string; // weapon-proficiencies only: a weapon-categories item id
   armorCategory?: string; // armor-proficiencies only: an armor-categories item id

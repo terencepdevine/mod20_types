@@ -1,6 +1,7 @@
 import { AbilityType } from "./AbilityType";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatureType } from "./FeatureType";
+import { PowerCastingInput, PowerCastingType } from "./PowerCasting";
 import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
 import { StartingEquipmentInput, StartingEquipmentType } from "./StartingEquipment";
 import { SubroleSummary } from "./SubroleType";
@@ -108,6 +109,8 @@ export interface RoleInput extends Omit<RoleFields, "hitDie"> {
   subroleLevel?: number;
   // Options to choose from (1 to 4); null removes them
   startingEquipment?: StartingEquipmentInput | null;
+  // How the role casts, at most one entry per power system
+  casting?: PowerCastingInput[];
 }
 
 /**
@@ -133,6 +136,8 @@ export interface RoleType extends RoleFields {
   subroleFeatureLevels?: number[];
   // What a character of the role starts with; none when not set
   startingEquipment?: StartingEquipmentType;
+  // How the role casts (5e Spellcasting), at most one entry per power system
+  casting: PowerCastingType[];
   // Level-gated features; only populated when a single role is requested
   features?: FeatureType[];
   createdAt?: string;

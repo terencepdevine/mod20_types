@@ -3,6 +3,7 @@ import { DownloadableFileType } from './DownloadableFileType';
 import { SystemListItemType } from './SystemListItemType';
 import { ProficiencyGrantInput, ProficiencyGrantType } from './ProficiencyGrant';
 import { FeatGrantInput, FeatGrantType } from './FeatGrant';
+import { PowerGrantInput, PowerGrantType } from './PowerGrant';
 
 /**
  * Scalar fields shared by every Race representation
@@ -72,13 +73,18 @@ export interface RaceMovementType {
 }
 
 /**
- * What one lineage option grants at a character level (plain text),
- * e.g. level 3: "You can cast Faerie Fire."
+ * What one lineage option grants at a character level: text ("You can cast
+ * Faerie Fire."), and the powers it grants when they are real powers
  */
-export interface RaceLineageLevel {
+export interface RaceLineageLevel<TGrant = PowerGrantType> {
   level: number; // 1 to the system's max level
   text: string;
+  powerGrants: TGrant[];
 }
+
+export type RaceLineageLevelInput = Omit<RaceLineageLevel<PowerGrantInput>, "powerGrants"> & {
+  powerGrants?: PowerGrantInput[];
+};
 
 /**
  * One option of a lineage choice, e.g. Drow, High Elf or Wood Elf.
@@ -103,8 +109,9 @@ export interface RaceLineageType {
   options: RaceLineageOptionType[]; // At least two
 }
 
-export interface RaceLineageOptionInput extends Omit<RaceLineageOptionType, "id"> {
+export interface RaceLineageOptionInput extends Omit<RaceLineageOptionType, "id" | "levels"> {
   id?: string; // Sent to keep an existing option
+  levels: RaceLineageLevelInput[];
 }
 
 export interface RaceLineageInput extends Omit<RaceLineageType, "id" | "options"> {
@@ -153,12 +160,14 @@ export interface RaceTraitInput extends RaceTraitLink {
   trait: string; // Trait id
   proficiencies?: ProficiencyGrantInput[]; // What the trait grants on this race
   featGrants?: FeatGrantInput[]; // Feats it grants on this race (Human: Versatile)
+  powerGrants?: PowerGrantInput[]; // Powers it grants on this race
 }
 
 export interface RaceTraitType extends RaceTraitLink {
   trait: TraitType;
   proficiencies: ProficiencyGrantType[];
   featGrants: FeatGrantType[];
+  powerGrants: PowerGrantType[];
 }
 
 /**
