@@ -1,5 +1,6 @@
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatureType } from "./FeatureType";
+import { PowerCastingInput, PowerCastingType } from "./PowerCasting";
 import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
 import type { RoleColumn } from "./RoleType";
 
@@ -23,6 +24,9 @@ export interface SubroleFields {
 export interface SubroleInput extends SubroleFields {
   // Proficiencies the subrole grants: fixed, or "choose N"
   proficiencies?: ProficiencyGrantInput[];
+  // Power systems the subrole adds (Eldritch Knight on Fighter): at most one
+  // entry each, and none its role already casts with
+  casting?: PowerCastingInput[];
 }
 
 /**
@@ -48,6 +52,8 @@ export interface SubroleType extends SubroleFields {
   // (its features start there)
   role: SubroleRoleSummary;
   proficiencies: ProficiencyGrantType[];
+  // Power systems the subrole adds; startLevel is from the role's subroleLevel
+  casting: PowerCastingType[];
   // Level-gated features, from the role's subroleLevel up, sorted by level
   // and order; only populated when a single subrole is requested
   features?: FeatureType[];

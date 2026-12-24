@@ -4,6 +4,7 @@ import { WeaponKind } from "./EquipmentType";
 import { TraitRecharge } from "./RaceType";
 import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
 import { FeatGrantInput, FeatGrantType } from "./FeatGrant";
+import { PowerGrantInput, PowerGrantType } from "./PowerGrant";
 
 /**
  * Generic feature that can be attached to various entities (roles, races, backgrounds, etc.)
@@ -131,6 +132,8 @@ export interface FeatureType {
   weaponMastery?: FeatureWeaponMasteryType;
   // Feats the feature grants (Fighting Style, Epic Boon), at most 5
   featGrants: FeatGrantType[];
+  // Powers the feature grants (Domain Spells, Magic Initiate), at most 5
+  powerGrants: PowerGrantType[];
 
   createdAt?: string;
   updatedAt?: string;
@@ -153,6 +156,7 @@ export interface FeatureInput {
   choices?: FeatureChoiceInput[];
   weaponMastery?: FeatureWeaponMasteryInput | null;
   featGrants?: FeatGrantInput[];
+  powerGrants?: PowerGrantInput[];
 }
 
 /**
