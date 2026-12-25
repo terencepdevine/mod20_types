@@ -43,10 +43,11 @@ export type FeatureUsesType = FeatureUses<AbilityType>;
 /**
  * One option of a feature choice (a Fighting Style, a Metamagic option, an
  * Eldritch Invocation). The id is stable across edits, so a character can
- * record its pick.
+ * record its pick. Picking it grants proficiencies, feats and powers, with
+ * the same rules as on the feature itself (Divine Order: Protector grants
+ * Martial weapons and Heavy armor training).
  */
-export interface FeatureChoiceOption {
-  id: string;
+export interface FeatureChoiceOptionFields {
   name: string; // 1-80 characters, unique within the choice
   description?: string; // Rich text HTML
   // Lowest character level the option can be picked at, from the feature's
@@ -54,6 +55,13 @@ export interface FeatureChoiceOption {
   minLevel?: number;
   // Plain text, up to 200 characters: "Pact of the Blade"
   prerequisite?: string;
+}
+
+export interface FeatureChoiceOption extends FeatureChoiceOptionFields {
+  id: string;
+  proficiencies: ProficiencyGrantType[];
+  featGrants: FeatGrantType[];
+  powerGrants: PowerGrantType[];
 }
 
 /**
@@ -74,8 +82,12 @@ export type FeatureChoiceType = FeatureChoice<AbilityType>;
  * A choice in a request. Choices and options with an id keep it; those
  * without one are new.
  */
-export interface FeatureChoiceOptionInput extends Omit<FeatureChoiceOption, "id"> {
+/** An option in a request; fields other than these are refused */
+export interface FeatureChoiceOptionInput extends FeatureChoiceOptionFields {
   id?: string;
+  proficiencies?: ProficiencyGrantInput[];
+  featGrants?: FeatGrantInput[];
+  powerGrants?: PowerGrantInput[];
 }
 
 export interface FeatureChoiceInput {
