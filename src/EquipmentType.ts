@@ -1,6 +1,7 @@
 import { AbilityType } from "./AbilityType";
 import { ProficiencyOptionType } from "./ProficiencyGrant";
 import { Price } from "./SystemGameplay";
+import { ListItemRef } from "./ListQuery";
 
 /**
  * What an item of equipment is. Each type has its own details, stored under
@@ -155,4 +156,51 @@ export interface EquipmentInput {
   tool?: ToolDetails;
   gear?: GearDetails;
   pack?: PackDetails;
+}
+
+/**
+ * A type's details as an equipment table row shows them: a weapon's
+ * category, kind, damage, properties and mastery; armor's category, Armor
+ * Class, Strength and Stealth; a tool's ability; gear's category (a pack's
+ * row has no details). List items
+ * carry their id and name; their descriptions are in the system's lists.
+ */
+export interface EquipmentListDetailsByKind {
+  weapon: {
+    category: ListItemRef;
+    kind: WeaponKind;
+    damage: WeaponDamage<ListItemRef>;
+    properties: WeaponPropertyEntry<ListItemRef, EquipmentSummary>[];
+    mastery?: ListItemRef;
+  };
+  armor: ArmorDetails<ListItemRef>;
+  tool: { ability: ListItemRef & { abbr?: string } };
+  gear: GearDetails<ListItemRef>;
+}
+
+/**
+ * An item in a list: what a table row, card or picker shows. Only the type's
+ * own row details are present ({ type: "weapon", weapon: {...} }). The
+ * single-item route returns the whole EquipmentType.
+ */
+export type EquipmentListSummary = {
+  id: string;
+  name: string;
+  slug: string;
+  cost?: Price;
+  weight?: number;
+  imageId?: string; // The first gallery image
+} & (
+  | {
+      [K in keyof EquipmentListDetailsByKind]: { type: K } & Record<K, EquipmentListDetailsByKind[K]>;
+    }[keyof EquipmentListDetailsByKind]
+  | { type: "pack" }
+);
+
+/** Sort fields of GET /equipment (by name without ?sort=) */
+export type EquipmentSortField = "name" | "type" | "weight";
+
+/** Filters of GET /equipment beside ListQuery */
+export interface EquipmentListFilters {
+  type?: EquipmentKind;
 }

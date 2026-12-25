@@ -5,6 +5,7 @@ import { PowerCastingInput, PowerCastingType } from "./PowerCasting";
 import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
 import { StartingEquipmentInput, StartingEquipmentType } from "./StartingEquipment";
 import { SubroleSummary } from "./SubroleType";
+import { ListItemRef } from "./ListQuery";
 
 /** The die rolled for a role's hit points per level (d4 to d12). */
 export type RoleHitDie = 4 | 6 | 8 | 10 | 12;
@@ -143,3 +144,21 @@ export interface RoleType extends RoleFields {
   createdAt?: string;
   updatedAt?: string;
 }
+
+/**
+ * A role in a list: what a card, table row or picker shows. powerSystems
+ * are the ids of the power systems it casts with. The single-role route
+ * returns the whole RoleType.
+ */
+export interface RoleListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  primaryAbilities: RolePrimaryAbilities<ListItemRef & { abbr?: string }>;
+  hitDie: RoleHitDie;
+  powerSystems: string[];
+  imageId?: string; // The first gallery image
+}
+
+/** Sort fields of GET /roles (by name without ?sort=) */
+export type RoleSortField = "name" | "hitDie";

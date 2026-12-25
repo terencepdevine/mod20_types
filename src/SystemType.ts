@@ -1,5 +1,4 @@
 import { SystemIntroduction } from "./SystemIntroduction";
-import { SystemCharacterType } from "./SystemCharacterType";
 import { SystemCurrencyInput, SystemGameplay, SystemMulticlassing, SystemUnits } from "./SystemGameplay";
 import { LanguageInput } from "./LanguageType";
 import { ProficiencyGrantInput } from "./ProficiencyGrant";
@@ -54,13 +53,10 @@ export interface SystemType {
   // 1. Introduction - System overview and welcome content
   introduction: SystemIntroduction;
 
-  // 2. Character - Character creation, races, roles, progression
-  character: SystemCharacterType;
-
-  // 3. Gameplay - Core mechanics, abilities, skills, subsystems
+  // 2. Gameplay - Core mechanics, abilities, skills, subsystems
   gameplay: SystemGameplay;
 
-  // 4. Guide - GM-facing content and resources
+  // 3. Guide - GM-facing content and resources
   guide: SystemGuide;
 }
 
@@ -101,3 +97,18 @@ export interface SystemInput {
   introduction?: SystemIntroductionInput;
   gameplay?: SystemGameplayInput;
 }
+
+/**
+ * A system in the list of systems: what a card or picker shows. The
+ * single-system route returns the whole SystemType.
+ */
+export interface SystemListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  excerpt?: string; // Plain text
+  thumbnailImageId?: string;
+}
+
+/** Sort fields of GET /systems (by name without ?sort=) */
+export type SystemSortField = "name" | "createdAt" | "updatedAt";
