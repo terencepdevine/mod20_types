@@ -43,12 +43,25 @@ export interface ApiAuthResponse<TUser> extends ApiItemResponse<TUser> {
 }
 
 /**
+ * One problem with a request, at its field's path in the request body:
+ * "name", "casting.0.prepared", "lore.2.title". "" is the request as a
+ * whole.
+ */
+export interface ApiFieldError {
+  field: string;
+  message: string;
+}
+
+/**
  * A refused or failed request. status is 'fail' for 4xx and 'error' for
- * 5xx. Outside production, error and stack add debugging details.
+ * 5xx. message says everything wrong; errors, when present, lists each
+ * problem at its field, for a form to show beside its inputs. Outside
+ * production, error and stack add debugging details.
  */
 export interface ApiErrorResponse {
   status: 'fail' | 'error';
   message: string;
+  errors?: ApiFieldError[];
   error?: unknown;
   stack?: string;
 }

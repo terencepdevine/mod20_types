@@ -13,7 +13,8 @@ export type ScalingAmount<Ability> =
   | { type: "proficiencyBonus" }
   // "your Charisma modifier (minimum of once)"; minimum is 1 or more
   | { type: "abilityModifier"; ability: Ability; minimum?: number }
-  // "the Rages column at your level"
+  // "the Rages column at your level". In a role request it can also be a
+  // new column's key (RoleColumnInput.key)
   | { type: "column"; column: string }
   // "5 x your level" (Lay on Hands); multiplier is a whole number of 1 or more
   | { type: "level"; multiplier: number };
