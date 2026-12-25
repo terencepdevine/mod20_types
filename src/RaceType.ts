@@ -5,6 +5,8 @@ import { ListItemRef } from './ListQuery';
 import { ProficiencyGrantInput, ProficiencyGrantType } from './ProficiencyGrant';
 import { FeatGrantInput, FeatGrantType } from './FeatGrant';
 import { PowerGrantInput, PowerGrantType } from './PowerGrant';
+import { AbilityType } from './AbilityType';
+import { FeatureChoiceInput, FeatureChoiceType, FeatureUsesInput, FeatureUsesType } from './FeatureType';
 
 /**
  * Scalar fields shared by every Race representation
@@ -88,35 +90,63 @@ export type RaceLineageLevelInput = Omit<RaceLineageLevel<PowerGrantInput>, "pow
 };
 
 /**
- * One option of a lineage choice, e.g. Drow, High Elf or Wood Elf.
- * Levels are in ascending order, each level once.
+ * One option of a lineage choice, e.g. Drow, High Elf or Wood Elf. Levels
+ * are in ascending order, each level once; their text covers anything the
+ * fields below don't. The option's mechanics, each empty when it has none:
+ * - resistances: damage it resists (Black Dragonborn: Acid)
+ * - senses: a sense here replaces the race's own sense of the same type
+ *   (Drow: Darkvision 120 ft instead of 60)
+ * - movement: a movement here replaces the race's own of the same type
+ *   (Wood Elf: Walk 35 instead of 30)
+ * - proficiencies: what it grants
  */
-export interface RaceLineageOptionType {
-  id: string; // Stable across edits, so a character can record its pick
+export interface RaceLineageOption<TDefense, TSense, TMovement, TGrant, TLevel> {
   name: string;
   description?: string; // Plain text
-  levels: RaceLineageLevel[];
+  levels: TLevel[];
+  resistances: TDefense[];
+  senses: TSense[];
+  movement: TMovement[];
+  proficiencies: TGrant[];
+}
+
+export interface RaceLineageOptionType
+  extends RaceLineageOption<RaceDamageDefenseType, RaceSenseType, RaceMovementType, ProficiencyGrantType, RaceLineageLevel> {
+  id: string; // Stable across edits, so a character can record its pick
+}
+
+/** An option in a request: the mechanics are optional (none when left out) */
+export interface RaceLineageOptionInput
+  extends Partial<
+    Omit<
+      RaceLineageOption<RaceDamageDefenseInput, RaceSenseInput, RaceMovementInput, ProficiencyGrantInput, RaceLineageLevelInput>,
+      "name" | "levels"
+    >
+  > {
+  id?: string; // Sent to keep an existing option
+  name: string;
+  levels: RaceLineageLevelInput[];
 }
 
 /**
  * A small in-page choice (2024 style), shown as a table with a row per option
  * and a column per level, e.g. Elven Lineage. Bigger variants are subraces,
- * with their own pages.
+ * with their own pages. castingAbilities are the abilities the player picks
+ * the lineage's spellcasting ability from (Intelligence, Wisdom or
+ * Charisma); its power grants with ability "choice" pick from them (any
+ * ability when there are none).
  */
 export interface RaceLineageType {
   id: string;
   name: string;
   description?: string; // Rich text HTML, shown above the table
+  castingAbilities: AbilityType[]; // In the system's order; empty: none
   options: RaceLineageOptionType[]; // At least two
 }
 
-export interface RaceLineageOptionInput extends Omit<RaceLineageOptionType, "id" | "levels"> {
-  id?: string; // Sent to keep an existing option
-  levels: RaceLineageLevelInput[];
-}
-
-export interface RaceLineageInput extends Omit<RaceLineageType, "id" | "options"> {
+export interface RaceLineageInput extends Omit<RaceLineageType, "id" | "options" | "castingAbilities"> {
   id?: string; // Sent to keep an existing lineage
+  castingAbilities?: string[]; // Distinct ability ids of the system
   options: RaceLineageOptionInput[];
 }
 
@@ -135,18 +165,8 @@ export interface RaceSizeType {
   description?: string;
 }
 
-/**
- * How often a trait can be used before it recharges. amount is a fixed number
- * of uses, or 'proficiencyBonus' for "a number of times equal to your
- * Proficiency Bonus".
- */
-export type TraitUsesAmount = number | "proficiencyBonus";
+/** The rest that restores a trait's or feature's uses */
 export type TraitRecharge = "shortRest" | "longRest";
-
-export interface TraitUses {
-  amount: TraitUsesAmount;
-  recharge: TraitRecharge;
-}
 
 /**
  * The mechanics of one trait on one race. The same trait can be gained at a
@@ -154,21 +174,31 @@ export interface TraitUses {
  */
 export interface RaceTraitLink {
   level?: number; // Character level the trait is gained at (none = from level 1)
-  uses?: TraitUses; // None = no limit on uses
 }
 
+/**
+ * A trait on a race in a request. uses are a feature's uses (FeatureUses):
+ * an amount, a recharge and a short rest regain; a race has no class table,
+ * so no amount counts a column. choices have the shape of a feature's
+ * (Breath Weapon's damage type, Skillful's skill), their options granting
+ * like the trait itself.
+ */
 export interface RaceTraitInput extends RaceTraitLink {
   trait: string; // Trait id
+  uses?: FeatureUsesInput; // None = no limit on uses
   proficiencies?: ProficiencyGrantInput[]; // What the trait grants on this race
   featGrants?: FeatGrantInput[]; // Feats it grants on this race (Human: Versatile)
   powerGrants?: PowerGrantInput[]; // Powers it grants on this race
+  choices?: FeatureChoiceInput[];
 }
 
 export interface RaceTraitType extends RaceTraitLink {
   trait: TraitType;
+  uses?: FeatureUsesType;
   proficiencies: ProficiencyGrantType[];
   featGrants: FeatGrantType[];
   powerGrants: PowerGrantType[];
+  choices: FeatureChoiceType[];
 }
 
 /**
