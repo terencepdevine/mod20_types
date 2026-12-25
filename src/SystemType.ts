@@ -82,7 +82,9 @@ export interface SystemGameplayInput {
   units?: Partial<SystemUnits>;
   startingLanguages?: ProficiencyGrantInput[]; // Language grants only (updates only)
   // The whole language list, in order; languages sent with an id keep it (updates only)
-  languages?: Array<Omit<LanguageInput, "order"> & { id?: string }>;
+  // A new language can carry a key ("new-1") that startingLanguages in the
+  // same update grant it by; the API gives it its id first
+  languages?: Array<Omit<LanguageInput, "order"> & { id?: string; key?: string }>;
 }
 
 /**

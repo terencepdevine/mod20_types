@@ -71,10 +71,14 @@ export interface RoleColumn {
 
 /**
  * A column in a request. Columns with an id keep it (it must be one of the
- * role's columns); columns without one are new.
+ * role's columns); columns without one are new. A new column can carry a
+ * key ("new-1": 1 to 40 characters, unique in the request) so that casting
+ * amounts in the same request can count it ({ type: "column", column:
+ * "new-1" }); the API gives it its id first. Keys are never stored.
  */
 export interface RoleColumnInput extends Omit<RoleColumn, "id"> {
   id?: string;
+  key?: string;
 }
 
 /**

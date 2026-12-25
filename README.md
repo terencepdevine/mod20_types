@@ -39,7 +39,7 @@ A types-only package (no runtime code) shared by the API backend (`mod20_api`) a
 - **ContextType** - The shape of the client's data providers
 
 **Requests and responses**
-- **ApiResponse** - The response shapes: one record, a list, a page of a list, included words and errors
+- **ApiResponse** - The response shapes: one record, a list, a page of a list, included words, and errors with each problem at its field
 - **ListQuery** - Search, sort, limit and page, taken by every list
 
 ## Usage
