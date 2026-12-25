@@ -1,6 +1,7 @@
 import { TraitType } from './TraitType';
 import { DownloadableFileType } from './DownloadableFileType';
 import { SystemListItemType } from './SystemListItemType';
+import { ListItemRef } from './ListQuery';
 import { ProficiencyGrantInput, ProficiencyGrantType } from './ProficiencyGrant';
 import { FeatGrantInput, FeatGrantType } from './FeatGrant';
 import { PowerGrantInput, PowerGrantType } from './PowerGrant';
@@ -297,3 +298,21 @@ export interface RaceType extends RaceFields {
   createdAt?: string;
   updatedAt?: string;
 }
+
+/**
+ * A race in a list: what a card, table row or picker shows. A subrace that
+ * leaves its creature type or sizes empty shows its parent's, as the
+ * single-race route does. The single-race route returns the whole RaceType.
+ */
+export interface RaceListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  creatureType: ListItemRef;
+  sizes: ListItemRef[]; // Smallest to largest
+  parentRace: RaceSummaryType | null;
+  imageId?: string; // The first gallery image
+}
+
+/** Sort fields of GET /races (by name without ?sort=) */
+export type RaceSortField = "name";

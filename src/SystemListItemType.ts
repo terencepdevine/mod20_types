@@ -91,3 +91,13 @@ export interface SystemListItemInput {
 export interface SystemListInput {
   items: SystemListItemInput[];
 }
+
+/**
+ * GET /systems/:systemSlug/lists?kinds=sizes,conditions: the items of each
+ * kind asked for, in order, keyed by kind. Without kinds every kind is
+ * there. One request for a form that needs several lists.
+ */
+export type SystemListsByKind<TKind extends SystemListKind = SystemListKind> = Record<TKind, SystemListItemType[]>;
+
+/** Sort fields of GET /systems/:systemSlug/lists/:kind (in order without ?sort=) */
+export type SystemListSortField = "order" | "name";

@@ -70,3 +70,20 @@ export interface SubroleSummary {
   slug: string;
   introduction?: string;
 }
+
+/**
+ * A subrole in a list: what a card, table row or picker shows. powerSystems
+ * are the ids of the power systems it adds. The single-subrole route
+ * returns the whole SubroleType.
+ */
+export interface SubroleListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  role: { id: string; name: string; slug: string };
+  powerSystems: string[];
+  imageId?: string; // The first gallery image
+}
+
+/** Sort fields of GET /roles/:roleSlug/subroles (by name without ?sort=) */
+export type SubroleSortField = "name";

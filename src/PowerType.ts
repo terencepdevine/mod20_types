@@ -2,7 +2,9 @@ import { AbilityType } from "./AbilityType";
 import { PowerSystemSummary } from "./PowerCasting";
 import { ProficiencyOptionType } from "./ProficiencyGrant";
 import { Price } from "./SystemGameplay";
-import { SystemListItemType } from "./SystemListItemType";
+import { SystemListItemType, TimeUnitKind } from "./SystemListItemType";
+import { ApiAnyListResponse, ApiIncluded } from "./ApiResponse";
+import { ListItemRef } from "./ListQuery";
 
 /**
  * A power: whatever a power system calls its powers (5e spells; a sci-fi
@@ -119,6 +121,68 @@ export interface PowerType extends PowerFields {
   conditions: ProficiencyOptionType[]; // conditions items
   createdAt: string;
   updatedAt: string;
+}
+
+/** A time unit or area shape as a list of powers includes it ("Action", "Sphere") */
+export interface PowerListTerm extends ListItemRef {
+  timeKind?: TimeUnitKind; // Time units only
+}
+
+/**
+ * A power in a list: what a table row, card or picker shows. The words its
+ * rows share are sent once, in the response's included (PowerListIncluded):
+ * powerSystem is an id of included.powerSystems (name, slug, labels, rules
+ * and categories), category an id of that power system's categories, and
+ * the casting time and duration units and area shape ids of included.terms.
+ * The single-power route returns the whole PowerType.
+ */
+export interface PowerListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  tier: number;
+  powerSystem: string;
+  category?: string;
+  castingTime: PowerCastingTime<string>;
+  range: PowerRange;
+  area?: PowerArea<string>; // Part of the range: "150 ft (20-ft Sphere)"
+  duration: PowerDuration<string>; // With concentration
+  ritual: boolean;
+  components: string[]; // Abbreviations, in the power's order: ["V", "S", "M"]
+  roles: string[]; // Names of the roles it is on the list of, by name
+  subroles: string[]; // Names of the subroles it is on the list of, by name
+  imageId?: string; // The first gallery image
+}
+
+/** A power system as a list of powers includes it: its words and categories */
+export interface PowerListPowerSystem extends PowerSystemSummary {
+  categories: PowerCategorySummary[];
+}
+
+/** The words a list of powers shares, each once */
+export interface PowerListIncluded {
+  powerSystems: PowerListPowerSystem[]; // In display order
+  terms: PowerListTerm[]; // Time units and area shapes the rows use
+}
+
+/** GET /powers: summaries, with their power systems included once */
+export type PowerListResponse = ApiAnyListResponse<PowerListSummary> & ApiIncluded<PowerListIncluded>;
+
+/** Sort fields of GET /powers (by tier then name without ?sort=) */
+export type PowerSortField = "name" | "tier";
+
+/**
+ * Filters of GET /powers beside ListQuery: powerSystem, role and subrole
+ * take a slug or an id; category an id
+ */
+export interface PowerListFilters {
+  powerSystem?: string;
+  tier?: number;
+  category?: string;
+  role?: string;
+  subrole?: string;
+  ritual?: boolean;
+  concentration?: boolean;
 }
 
 /**

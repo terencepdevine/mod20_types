@@ -3,6 +3,7 @@ import { AbilityType } from "./AbilityType";
 import { FeatureType } from "./FeatureType";
 import { ProficiencyGrantInput, ProficiencyGrantType, ProficiencyOptionType } from "./ProficiencyGrant";
 import { PrimaryAbilityMode } from "./RoleType";
+import { ListItemRef } from "./ListQuery";
 
 /**
  * A minimum ability score a feat needs: "Strength or Dexterity 13+" (any),
@@ -77,4 +78,27 @@ export interface FeatInput {
   proficiencies?: ProficiencyGrantInput[];
   prerequisites?: FeatPrerequisites<string, string, string>;
   images?: Array<{ imageId: string; orderby: number }>;
+}
+
+/**
+ * A feat in a list: what a card, table row or picker shows. Prerequisite
+ * abilities, feats and proficiencies are named (abilities with their
+ * abbreviation). The single-feat route returns the whole FeatType.
+ */
+export interface FeatListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  category: ListItemRef & { slug: string }; // feat-categories item
+  prerequisites: FeatPrerequisites<ListItemRef & { abbr?: string }, FeatSummary, ListItemRef>;
+  repeatable: boolean;
+  imageId?: string; // The first gallery image
+}
+
+/** Sort fields of GET /feats (by name without ?sort=) */
+export type FeatSortField = "name";
+
+/** Filters of GET /feats beside ListQuery: category takes a slug or an id */
+export interface FeatListFilters {
+  category?: string;
 }

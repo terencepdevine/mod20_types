@@ -1,6 +1,8 @@
 import { AbilityScoreIncreaseInput, AbilityScoreIncreaseType } from "./AbilityScoreIncrease";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatGrantInput, FeatGrantType } from "./FeatGrant";
+import { FeatSummary } from "./FeatType";
+import { ListItemRef } from "./ListQuery";
 import { FeatureType } from "./FeatureType";
 import { ProficiencyGrantInput, ProficiencyGrantType } from "./ProficiencyGrant";
 import { StartingEquipmentInput, StartingEquipmentType } from "./StartingEquipment";
@@ -55,3 +57,21 @@ export interface BackgroundType extends BackgroundFields {
   createdAt?: string;
   updatedAt?: string;
 }
+
+/**
+ * A background in a list: what a card, table row or picker shows. abilities
+ * are the ones its ability score increase can raise (empty: any, or none
+ * set); feats are the feats it grants outright (2024: one Origin feat). The
+ * single-background route returns the whole BackgroundType.
+ */
+export interface BackgroundListSummary {
+  id: string;
+  name: string;
+  slug: string;
+  abilities: Array<ListItemRef & { abbr?: string }>;
+  feats: FeatSummary[];
+  imageId?: string; // The first gallery image
+}
+
+/** Sort fields of GET /backgrounds (by name without ?sort=) */
+export type BackgroundSortField = "name";
