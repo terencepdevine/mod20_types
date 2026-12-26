@@ -153,10 +153,12 @@ export interface RaceLineageInput extends Omit<RaceLineageType, "id" | "options"
 /**
  * A race's size: one or more choices from the system's sizes list
  * ("Medium or Small, chosen when you pick this species"), plus optional text.
- * No options means the race doesn't state a size (a variant then uses its parent's).
+ * No options means the race doesn't state a size (a variant then uses its
+ * parent's); the description can still say something ("Your size depends on
+ * your form"). Sending size: null clears both.
  */
 export interface RaceSizeInput {
-  options: string[]; // Size item ids
+  options?: string[]; // Size item ids; none when left out
   description?: string;
 }
 
@@ -257,10 +259,12 @@ export interface RaceConditionDefenseType {
  */
 export interface RaceInput extends RaceFields {
   // Item id from the system's creature-types list. Defaults to the parent
-  // race's creature type for a subrace, otherwise the system's Humanoid item.
+  // race's creature type for a subrace, otherwise the default item of the
+  // system's creature-types list (Humanoid in 5e). Required when the list
+  // has no default.
   creatureType?: string;
-  // Item ids from the system's sizes list
-  size?: RaceSizeInput;
+  // Choices from the system's sizes list, with optional text; null clears it
+  size?: RaceSizeInput | null;
   // Trait links in display order (array position is the order)
   traits?: RaceTraitInput[];
   // Senses in display order, each from the system's sense-types list, once

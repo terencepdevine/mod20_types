@@ -1,7 +1,7 @@
 {
   "types": "./index.d.ts",
   "name": "@mod20/types",
-  "version": "0.38.0",
+  "version": "0.39.0",
   "private": false,
   "license": "MIT",
   "files": [

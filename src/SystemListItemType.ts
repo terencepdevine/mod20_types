@@ -60,8 +60,14 @@ export interface SystemListItemType {
   kind: SystemListKind;
   system: string;
   // The list's default item, for kinds that have one (movement-types: the
-  // type shown simply as "Speed", Walk in 5e). At most one per list.
+  // type shown simply as "Speed", Walk in 5e; creature-types: the type a new
+  // race gets, Humanoid in 5e). At most one per list.
   isDefault?: boolean;
+  // sizes only, both optional: the width of the square a creature of the
+  // size occupies, in the system's distance unit (Large: 10, Tiny: 2.5), and
+  // its carrying capacity multiplier (Large: 2, Tiny: 0.5)
+  space?: number;
+  carryMultiplier?: number;
   // time-units only: an action type, a reaction or a length of time
   timeKind?: TimeUnitKind;
   // area-shapes only: the measurements a power's area of the shape gives, in
@@ -88,7 +94,9 @@ export interface SystemListItemInput {
   id?: string;
   name: string;
   description?: string; // Rich text HTML (e.g. the rules of a sense)
-  isDefault?: boolean; // Only for kinds with a default (movement-types)
+  isDefault?: boolean; // Only for kinds with a default (movement-types, creature-types)
+  space?: number; // sizes only: above 0, in the system's distance unit, decimals allowed
+  carryMultiplier?: number; // sizes only: above 0
   timeKind?: TimeUnitKind; // time-units only, and required there
   // area-shapes only, and required there: 1 to 3 distinct measurements, in
   // order. Removing one a power's area uses is refused.
