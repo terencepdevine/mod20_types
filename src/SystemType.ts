@@ -1,34 +1,9 @@
 import { SystemIntroduction } from "./SystemIntroduction";
-import { SystemCurrencyInput, SystemGameplay, SystemMulticlassing, SystemUnitsInput } from "./SystemGameplay";
+import { SystemCurrencyInput, SystemGameplay, SystemHitPoints, SystemMulticlassing, SystemUnitsInput } from "./SystemGameplay";
 import { LanguageInput } from "./LanguageType";
 import { ProficiencyGrantInput } from "./ProficiencyGrant";
 import { SystemGuide } from "./SystemGuide";
-
-/**
- * What a system calls one kind of entity, for display only. A missing plural
- * is derived from the singular.
- */
-export interface SystemEntityLabel {
-  singular?: string; // e.g. "Species"; max 30 characters
-  plural?: string; // e.g. "Species"; max 30 characters
-}
-
-/**
- * Display names a system chooses for its entities (e.g. races called
- * "Species" or "Chassis", roles called "Class", equipment called "Gear").
- * Code, routes and data keep the built-in names. Missing labels fall back to
- * the defaults ("Race" / "Races", "Role" / "Roles", "Subrole" / "Subroles",
- * "Equipment" / "Equipment", "Feat" / "Feats", "Background" / "Backgrounds";
- * a sci-fi system might call backgrounds "Origin").
- */
-export interface SystemLabels {
-  race?: SystemEntityLabel;
-  role?: SystemEntityLabel;
-  subrole?: SystemEntityLabel;
-  equipment?: SystemEntityLabel;
-  feat?: SystemEntityLabel;
-  background?: SystemEntityLabel;
-}
+import { SystemLabels } from "./SystemLabels";
 
 /**
  * Complete RPG system definition
@@ -77,6 +52,8 @@ export interface SystemGameplayInput {
   maxLevel?: number; // 1 to 100
   proficiencyBonus?: number[]; // One per level, 0 to 20
   hitPointAbility?: string | null; // An ability id of this system (updates only)
+  hitDice?: number[]; // Replaces the stored ones; a die a role uses can't go
+  hitPoints?: Partial<SystemHitPoints>; // Merged over the stored settings; perLevelFixed: null removes it
   multiclassing?: Partial<SystemMulticlassing>;
   currencies?: SystemCurrencyInput[]; // Replace the stored ones
   units?: SystemUnitsInput;
