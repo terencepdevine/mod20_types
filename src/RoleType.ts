@@ -7,9 +7,6 @@ import { StartingEquipmentInput, StartingEquipmentType } from "./StartingEquipme
 import { SubroleSummary } from "./SubroleType";
 import { ListItemRef } from "./ListQuery";
 
-/** The die rolled for a role's hit points per level (d4 to d12). */
-export type RoleHitDie = 4 | 6 | 8 | 10 | 12;
-
 /**
  * How a role's primary abilities combine: "any" reads "Strength or
  * Dexterity" (Fighter), "all" reads "Dexterity and Wisdom" (Monk).
@@ -89,7 +86,7 @@ export interface RoleColumnInput extends Omit<RoleColumn, "id"> {
 export interface RoleFields {
   name: string;
   introduction?: string;
-  hitDie: RoleHitDie;
+  hitDie: number; // One of the system's gameplay.hitDice (8 for a d8)
   images?: Array<{ imageId: string; orderby: number }>;
   backgroundImageId?: string | null;
   characterSheets?: DownloadableFileType[];
@@ -100,7 +97,7 @@ export interface RoleFields {
  * References are sent as ids. The system always comes from the URL.
  */
 export interface RoleInput extends Omit<RoleFields, "hitDie"> {
-  hitDie?: RoleHitDie;
+  hitDie?: number;
   primaryAbilities?: RolePrimaryAbilities<string>;
   // Saving throw proficiencies: abilities of the system, all granted
   savingThrows?: string[];
@@ -159,7 +156,7 @@ export interface RoleListSummary {
   name: string;
   slug: string;
   primaryAbilities: RolePrimaryAbilities<ListItemRef & { abbr?: string }>;
-  hitDie: RoleHitDie;
+  hitDie: number;
   powerSystems: string[];
   imageId?: string; // The first gallery image
 }

@@ -21,6 +21,7 @@ export * from "./src/ScalingAmount";
 export * from "./src/SkillType";
 export * from "./src/StartingEquipment";
 export * from "./src/SubroleType";
+export * from "./src/SystemLabels";
 export * from "./src/SystemType";
 export * from "./src/SystemGameplay";
 export * from "./src/SystemGuide";

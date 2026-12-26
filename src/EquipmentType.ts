@@ -46,22 +46,28 @@ export interface WeaponDetails<TList = string, TItem = string> {
 }
 
 /**
- * The Armor Class armor gives. Body armor sets a base AC (11) plus the
- * Dexterity modifier, up to dexMax when set (medium armor: 2). A shield adds
- * its base to AC instead (isBonus: +2) and adds no Dexterity.
+ * The Armor Class armor gives. Body armor sets a base AC (11) plus an
+ * ability's modifier, up to max when set (5e medium armor: Dexterity, max
+ * 2). A shield adds its base to AC instead (isBonus: +2) and adds no
+ * ability. Abilities are ids in requests, populated in responses.
  */
-export interface ArmorClass {
+export interface ArmorClass<TAbility = string> {
   base: number; // 0 to 30
-  addDex: boolean;
-  dexMax?: number; // 0 to 10, only with addDex
+  ability?: { ability: TAbility; max?: number }; // max: 0 to 10; not with isBonus
   isBonus: boolean;
 }
 
-export interface ArmorDetails<TList = string> {
+/** An ability score armor needs, or its wearer is slowed (Plate: Strength 15) */
+export interface ArmorRequirement<TAbility = string> {
+  ability: TAbility;
+  score: number; // 1 to 30
+}
+
+export interface ArmorDetails<TList = string, TAbility = string, TSkill = string> {
   category: TList; // armor-categories item (Light Armor ... Shield)
-  armorClass: ArmorClass;
-  strengthRequirement?: number; // 1 to 30: speed drops without it (Plate: 15)
-  stealthDisadvantage: boolean;
+  armorClass: ArmorClass<TAbility>;
+  requirement?: ArmorRequirement<TAbility>;
+  disadvantageSkill?: TSkill; // A skill its wearer has Disadvantage on (Stealth)
 }
 
 /** Something a tool can be used for, with its DC when it has one. */
@@ -94,7 +100,7 @@ export interface PackDetails<TItem = string> {
 /** Every type's details, by type. */
 export interface EquipmentDetailsByKind<TList = string, TAbility = string, TItem = string> {
   weapon: WeaponDetails<TList, TItem>;
-  armor: ArmorDetails<TList>;
+  armor: ArmorDetails<TList, TAbility, TList>;
   tool: ToolDetails<TList, TAbility, TItem>;
   gear: GearDetails<TList>;
   pack: PackDetails<TItem>;
@@ -173,7 +179,7 @@ export interface EquipmentListDetailsByKind {
     properties: WeaponPropertyEntry<ListItemRef, EquipmentSummary>[];
     mastery?: ListItemRef;
   };
-  armor: ArmorDetails<ListItemRef>;
+  armor: ArmorDetails<ListItemRef, ListItemRef & { abbr?: string }, ListItemRef>;
   tool: { ability: ListItemRef & { abbr?: string } };
   gear: GearDetails<ListItemRef>;
 }

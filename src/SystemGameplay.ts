@@ -13,6 +13,19 @@ export interface SystemMulticlassing {
 }
 
 /**
+ * How characters gain hit points: at level 1 the die's maximum, its average
+ * (half the die plus 1) or a roll; at each later level the average, a roll,
+ * or either (the player picks). perLevelFixed, when set, is gained at each
+ * later level instead of the die. The hit point ability's modifier
+ * (gameplay.hitPointAbility) is added each time. 5e: max, then either.
+ */
+export interface SystemHitPoints {
+  firstLevel: "max" | "average" | "roll";
+  perLevel: "average" | "roll" | "either";
+  perLevelFixed?: number; // A whole number from 1 to 999
+}
+
+/**
  * A coin of the system. value is how many of the smallest coin one is worth
  * (5e, in copper: CP 1, SP 10, EP 50, GP 100, PP 1000), so every value is a
  * whole number and the smallest is 1. The id is stable across edits: prices
@@ -106,6 +119,14 @@ export interface SystemGameplay {
   // The ability whose modifier adds to hit points (Constitution in 5e).
   // Always present; null when the system has none. Saved as an ability id.
   hitPointAbility: AbilityType | null;
+
+  // The die sizes roles can have, smallest first: 1 to 10 whole numbers
+  // from 2 to 100 (5e: 4, 6, 8, 10, 12). Always present. A role's hitDie is
+  // one of them, and a die a role uses can't be removed.
+  hitDice: number[];
+
+  // How hit points are gained. Always present: max at level 1, then either.
+  hitPoints: SystemHitPoints;
 
   // Multiclassing rules. Always present: on, with a minimum score of 13, by
   // default.
