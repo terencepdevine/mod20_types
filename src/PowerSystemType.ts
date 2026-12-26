@@ -1,3 +1,5 @@
+import { RechargeRef } from "./SystemListItemType";
+
 /**
  * A power system: what one game system calls its "spellcasting" (5e
  * Spellcasting, a sci-fi system's Hacking or Psionics). Code says power and
@@ -78,18 +80,18 @@ export interface ResourceTableMulticlass {
   rounding: "down" | "up";
 }
 
-export type ResourceRecharge = "shortRest" | "longRest";
-
 /** One level of a singleTier table: every use is at one tier (Pact Magic) */
 export interface SingleTierRow {
   uses: number; // 0 to 999
   tier: number; // 1 to the power system's maxTier
 }
 
-interface ResourceTableFields {
+interface ResourceTableFields<TRecharge> {
   id: string; // Stable across edits: roles point at it
   name: string; // 1 to 40 characters, unique in the power system
-  recharge: ResourceRecharge;
+  // What restores its uses: an item of the system's recharges list (an id in
+  // requests, { id, name, slug } in responses)
+  recharge: TRecharge;
   // null: doesn't count toward multiclassing (5e Pact Magic)
   multiclass: ResourceTableMulticlass | null;
 }
@@ -106,11 +108,11 @@ interface ResourceTableFields {
  *   tier (or a stated cost)
  * Pool and capacity tables name their unit ("Spell Points", "RAM").
  */
-export type ResourceTable =
-  | (ResourceTableFields & { kind: "slots"; rows: number[][] })
-  | (ResourceTableFields & { kind: "singleTier"; rows: SingleTierRow[] })
-  | (ResourceTableFields & { kind: "pool"; unit: string; rows: number[]; tierCosts: number[] })
-  | (ResourceTableFields & { kind: "capacity"; unit: string; rows: number[] });
+export type ResourceTable<TRecharge = RechargeRef> =
+  | (ResourceTableFields<TRecharge> & { kind: "slots"; rows: number[][] })
+  | (ResourceTableFields<TRecharge> & { kind: "singleTier"; rows: SingleTierRow[] })
+  | (ResourceTableFields<TRecharge> & { kind: "pool"; unit: string; rows: number[]; tierCosts: number[] })
+  | (ResourceTableFields<TRecharge> & { kind: "capacity"; unit: string; rows: number[] });
 
 export type ResourceTableKind = ResourceTable["kind"];
 
@@ -145,7 +147,7 @@ type WithOptionalId<T> = T extends { id: string } ? Omit<T, "id"> & { id?: strin
 
 export type PowerCategoryInput = WithOptionalId<PowerCategory>;
 export type PowerComponentInput = WithOptionalId<PowerComponent>;
-export type ResourceTableInput = WithOptionalId<ResourceTable>;
+export type ResourceTableInput = WithOptionalId<ResourceTable<string>>;
 
 /**
  * A power system create or update request. A create needs a name; other
