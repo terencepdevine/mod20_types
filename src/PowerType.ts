@@ -2,7 +2,7 @@ import { AbilityType } from "./AbilityType";
 import { PowerSystemSummary } from "./PowerCasting";
 import { ProficiencyOptionType } from "./ProficiencyGrant";
 import { Price } from "./SystemGameplay";
-import { SystemListItemType, TimeUnitKind } from "./SystemListItemType";
+import { AreaMeasurement, SystemListItemType, TimeUnitKind } from "./SystemListItemType";
 import { ApiAnyListResponse, ApiIncluded } from "./ApiResponse";
 import { ListItemRef } from "./ListQuery";
 
@@ -13,29 +13,79 @@ import { ListItemRef } from "./ListQuery";
  */
 
 /**
- * How long a power takes to use: 1 Action, 1 Bonus Action, 10 Minutes. A
- * reaction unit needs its trigger ("which you take when you are hit by an
- * attack roll").
+ * How long a power takes to use: 1 Action, 1 Bonus Action, 10 Minutes. An
+ * action or reaction unit can say when it is taken (trigger); a reaction
+ * needs one: "which you take when you are hit by an attack roll"; Divine
+ * Smite's Bonus Action "which you take immediately after hitting a target
+ * with a Melee weapon or an Unarmed Strike".
  */
 export interface PowerCastingTime<TUnit> {
   amount: number; // A whole number from 1 to 999
   unit: TUnit; // A time-units item
-  reactionTrigger?: string; // Reaction units only, and required there
+  trigger?: string; // 1 to 300 characters. Action and reaction units only; required for reactions.
 }
 
 export type PowerRangeType = "self" | "touch" | "distance" | "sight" | "unlimited" | "special";
 
-/** How far a power reaches; distance is in the game system's distance unit */
+/** Which of the game system's units a distance range is in */
+export type PowerRangeUnit = "distance" | "longDistance";
+
+/**
+ * How far a power reaches: 150 feet, or Project Image's 500 miles in the
+ * system's long distance unit
+ */
 export interface PowerRange {
   type: PowerRangeType;
   distance?: number; // "distance" only, and required there: 1 to 99999
+  unit?: PowerRangeUnit; // "distance" only, and required there
 }
+
+/**
+ * The size of a power's area: exactly the measurements its shape lists, each
+ * a whole number from 1 to 99999 in the system's distance unit. A Sphere:
+ * { radius: 20 }; a Cylinder: { radius: 10, height: 40 }.
+ */
+export type PowerAreaMeasurements = Partial<Record<AreaMeasurement, number>>;
 
 /** The area a power fills: a 20-foot-radius Sphere */
 export interface PowerArea<TShape> {
   shape: TShape; // An area-shapes item
-  size: number; // In the game system's distance unit: 1 to 99999
+  measurements: PowerAreaMeasurements;
 }
+
+/**
+ * Dice ("8d6": 1 to 99 dice of 2 to 100 sides) or a flat number (1 to 999)
+ */
+export type PowerDice = string | number;
+
+export type PowerEffectKind = "damage" | "healing";
+
+/** Tier 0 scaling: the dice from a character level on (Fire Bolt: 2d10 at 5) */
+export interface PowerEffectAtLevel {
+  level: number; // 2 to the system's max level, ascending
+  dice: PowerDice;
+}
+
+/**
+ * Damage or healing a power deals: Fireball's 8d6 Fire, Cure Wounds' 2d8 plus
+ * the caster's ability modifier. More than one damage type means the caster
+ * picks one (Chromatic Orb). perHigherTier is added per tier above the
+ * power's (tier 1 and up: Fireball 1d6); atLevels replaces the dice at
+ * character levels (tier 0 only: Fire Bolt 2d10 at 5, 3d10 at 11, 4d10 at
+ * 17). Anything else stays in the higherTiers and tierZeroUpgrade text.
+ */
+export interface PowerEffect<TDamageType> {
+  kind: PowerEffectKind;
+  dice: PowerDice;
+  addAbility: boolean; // Adds the caster's ability modifier
+  damageTypes: TDamageType[]; // damage-types items: one or more for damage, none for healing
+  perHigherTier?: PowerDice; // Tier 1 and up only
+  atLevels: PowerEffectAtLevel[]; // Tier 0 only
+}
+
+/** What a successful saving throw does: nothing, half damage, or as described */
+export type PowerSaveEffect = "none" | "half" | "special";
+
 
 /**
  * One of the power system's components a power needs, with what that
@@ -116,8 +166,12 @@ export interface PowerType extends PowerFields {
   area?: PowerArea<SystemListItemType>;
   components: PowerComponentUse<PowerComponentSummary>[];
   duration: PowerDuration<SystemListItemType>;
-  damageTypes: ProficiencyOptionType[]; // damage-types items
+  effects: PowerEffect<ProficiencyOptionType>[];
+  // damage-types items, for filtering: the effects' damage types when the
+  // power has effects
+  damageTypes: ProficiencyOptionType[];
   savingThrow: AbilityType | null;
+  saveEffect: PowerSaveEffect | null; // Only with a savingThrow
   conditions: ProficiencyOptionType[]; // conditions items
   createdAt: string;
   updatedAt: string;
@@ -126,6 +180,7 @@ export interface PowerType extends PowerFields {
 /** A time unit or area shape as a list of powers includes it ("Action", "Sphere") */
 export interface PowerListTerm extends ListItemRef {
   timeKind?: TimeUnitKind; // Time units only
+  measurements?: AreaMeasurement[]; // Area shapes only
 }
 
 /**
@@ -145,7 +200,7 @@ export interface PowerListSummary {
   category?: string;
   castingTime: PowerCastingTime<string>;
   range: PowerRange;
-  area?: PowerArea<string>; // Part of the range: "150 ft (20-ft Sphere)"
+  area?: PowerArea<string>; // Part of the range: "150 ft (20-foot-radius Sphere)"
   duration: PowerDuration<string>; // With concentration
   ritual: boolean;
   components: string[]; // Abbreviations, in the power's order: ["V", "S", "M"]
@@ -183,13 +238,15 @@ export interface PowerListFilters {
   subrole?: string;
   ritual?: boolean;
   concentration?: boolean;
+  damageType?: string; // A damage-types item id
 }
 
 /**
  * A power create or update request, with ids. A create needs powerSystem,
  * name, tier, castingTime, range and duration (and a category when the power
  * system has categories); powerSystem can't change afterwards. null removes
- * area, resourceCost and the rich texts.
+ * area, resourceCost, saveEffect and the rich texts. damageTypes is only
+ * sent for a power without effects; with effects it comes from them.
  */
 export interface PowerInput
   extends Partial<Omit<PowerFields, "description" | "higherTiers" | "tierZeroUpgrade" | "resourceCost">> {
@@ -205,7 +262,9 @@ export interface PowerInput
   area?: PowerArea<string> | null;
   components?: PowerComponentUse<string>[];
   duration?: PowerDuration<string>;
+  effects?: PowerEffect<string>[]; // Replaces the stored ones; at most 6
   damageTypes?: string[];
   savingThrow?: string | null;
+  saveEffect?: PowerSaveEffect | null;
   conditions?: string[];
 }

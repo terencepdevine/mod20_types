@@ -42,6 +42,13 @@ export type SystemListLinkField = "group" | "weaponCategory" | "armorCategory";
 export type TimeUnitKind = "action" | "reaction" | "length";
 
 /**
+ * A measurement of an area shape, in the system's distance unit. A Sphere
+ * uses a radius; a Cylinder a radius and a height; a Line a length and a
+ * width; a Cube a size (each side); an Emanation a distance.
+ */
+export type AreaMeasurement = "radius" | "diameter" | "length" | "width" | "height" | "size" | "distance";
+
+/**
  * A system list item as returned by the API.
  */
 export interface SystemListItemType {
@@ -57,6 +64,9 @@ export interface SystemListItemType {
   isDefault?: boolean;
   // time-units only: an action type, a reaction or a length of time
   timeKind?: TimeUnitKind;
+  // area-shapes only: the measurements a power's area of the shape gives, in
+  // order (Cylinder: radius, height)
+  measurements?: AreaMeasurement[];
   // tool-proficiencies only: the tool's group, a tool-groups item id
   // (Lute: Musical Instruments)
   group?: string;
@@ -80,6 +90,9 @@ export interface SystemListItemInput {
   description?: string; // Rich text HTML (e.g. the rules of a sense)
   isDefault?: boolean; // Only for kinds with a default (movement-types)
   timeKind?: TimeUnitKind; // time-units only, and required there
+  // area-shapes only, and required there: 1 to 3 distinct measurements, in
+  // order. Removing one a power's area uses is refused.
+  measurements?: AreaMeasurement[];
   group?: string; // tool-proficiencies only: a tool-groups item id
   weaponCategory?: string; // weapon-proficiencies only: a weapon-categories item id
   armorCategory?: string; // armor-proficiencies only: an armor-categories item id

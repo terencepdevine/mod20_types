@@ -36,20 +36,46 @@ export interface SystemCurrencyInput extends Omit<SystemCurrency, "id"> {
 }
 
 /**
- * A unit of measurement: { name: "foot", abbreviation: "ft" }
+ * A unit of measurement: { name: "foot", plural: "feet", abbreviation: "ft" }.
+ * Generated text uses the name in compounds ("20-foot-radius Sphere") and
+ * the plural for amounts ("100 feet long").
  */
 export interface SystemUnit {
   name: string; // 1-20 characters
+  plural: string; // 1-20 characters
   abbreviation: string; // 1-5 characters
 }
 
 /**
- * The system's units: distances (speeds, ranges, class table distance
- * columns) and weights (equipment)
+ * A distance unit for long ranges, measured in the distance unit:
+ * { name: "mile", plural: "miles", abbreviation: "mi", perDistance: 5280 }
+ */
+export interface SystemLongDistanceUnit extends SystemUnit {
+  perDistance: number; // How many distance units one is: a whole number from 2 to 999999
+}
+
+/**
+ * The system's units: distances (speeds, ranges, areas, class table
+ * distance columns), an optional long distance (ranges such as Project
+ * Image's 500 miles) and weights (equipment)
  */
 export interface SystemUnits {
-  distance: SystemUnit; // 5e: foot, ft
-  weight: SystemUnit; // 5e: pound, lb
+  distance: SystemUnit; // 5e: foot, feet, ft
+  // 5e: mile, miles, mi (5280 feet). Absent when the system has none; a new
+  // system starts with miles.
+  longDistance?: SystemLongDistanceUnit;
+  weight: SystemUnit; // 5e: pound, pounds, lb
+}
+
+/**
+ * A units save: each unit, or each of its fields, can be left out to keep
+ * it. longDistance: null removes it, which is refused while a power's range
+ * uses it.
+ */
+export interface SystemUnitsInput {
+  distance?: Partial<SystemUnit>;
+  longDistance?: Partial<SystemLongDistanceUnit> | null;
+  weight?: Partial<SystemUnit>;
 }
 
 /**

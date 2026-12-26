@@ -1,5 +1,5 @@
 import { SystemIntroduction } from "./SystemIntroduction";
-import { SystemCurrencyInput, SystemGameplay, SystemMulticlassing, SystemUnits } from "./SystemGameplay";
+import { SystemCurrencyInput, SystemGameplay, SystemMulticlassing, SystemUnitsInput } from "./SystemGameplay";
 import { LanguageInput } from "./LanguageType";
 import { ProficiencyGrantInput } from "./ProficiencyGrant";
 import { SystemGuide } from "./SystemGuide";
@@ -79,7 +79,7 @@ export interface SystemGameplayInput {
   hitPointAbility?: string | null; // An ability id of this system (updates only)
   multiclassing?: Partial<SystemMulticlassing>;
   currencies?: SystemCurrencyInput[]; // Replace the stored ones
-  units?: Partial<SystemUnits>;
+  units?: SystemUnitsInput;
   startingLanguages?: ProficiencyGrantInput[]; // Language grants only (updates only)
   // The whole language list, in order; languages sent with an id keep it (updates only)
   // A new language can carry a key ("new-1") that startingLanguages in the
