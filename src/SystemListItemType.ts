@@ -24,7 +24,8 @@ export type SystemListKind =
   | "feat-categories"
   | "language-categories"
   | "time-units"
-  | "area-shapes";
+  | "area-shapes"
+  | "recharges";
 
 /**
  * Fields that link a list item to an item of another list, each used by one
@@ -47,6 +48,16 @@ export type TimeUnitKind = "action" | "reaction" | "length";
  * width; a Cube a size (each side); an Emanation a distance.
  */
 export type AreaMeasurement = "radius" | "diameter" | "length" | "width" | "height" | "size" | "distance";
+
+/**
+ * A recharges item as uses, resource tables and casting changes show it:
+ * what restores them (Short Rest, Long Rest, or a system's own "Dawn")
+ */
+export interface RechargeRef {
+  id: string;
+  name: string;
+  slug: string;
+}
 
 /**
  * A system list item as returned by the API.

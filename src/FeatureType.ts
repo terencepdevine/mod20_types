@@ -1,7 +1,7 @@
 import { AbilityType } from "./AbilityType";
 import { ProficiencyGrantInput, ProficiencyGrantType, ProficiencyOptionType } from "./ProficiencyGrant";
 import { WeaponKind } from "./EquipmentType";
-import { TraitRecharge } from "./RaceType";
+import { RechargeRef } from "./SystemListItemType";
 import { ScalingAmount, ScalingAmountInput } from "./ScalingAmount";
 import { FeatGrantInput, FeatGrantType } from "./FeatGrant";
 import { PowerGrantInput, PowerGrantType } from "./PowerGrant";
@@ -25,20 +25,30 @@ import { PowerGrantInput, PowerGrantType } from "./PowerGrant";
 export type FeatureEntityType = "Role" | "Subrole" | "Race" | "Feat" | "Background";
 
 /**
- * How often a feature can be used. recharge is the rest that restores every
- * use. A long rest feature can also regain some uses on a short rest.
- * Rage: { amount: Rages column, recharge: longRest, shortRestRegain: 1 }.
- * Bardic Inspiration: { amount: Charisma modifier (minimum 1), recharge: longRest }.
+ * Uses regained by a different recharge than the one that restores them all
+ * (Rage: 1 on a Short Rest)
  */
-export interface FeatureUses<Ability> {
+export interface FeaturePartialRegain<Ability, Recharge> {
+  recharge: Recharge;
   amount: ScalingAmount<Ability>;
-  recharge: TraitRecharge;
-  // Long rest features only: uses regained on a short rest
-  shortRestRegain?: ScalingAmount<Ability>;
 }
 
-export type FeatureUsesInput = FeatureUses<string>;
-export type FeatureUsesType = FeatureUses<AbilityType>;
+/**
+ * How often a feature can be used. recharge, an item of the system's
+ * recharges list, restores every use; partialRegain, with another recharge,
+ * restores some. Recharges are ids in requests and { id, name, slug } in
+ * responses.
+ * Rage: { amount: Rages column, recharge: Long Rest, partialRegain: { recharge: Short Rest, amount: 1 } }.
+ * Bardic Inspiration: { amount: Charisma modifier (minimum 1), recharge: Long Rest }.
+ */
+export interface FeatureUses<Ability, Recharge> {
+  amount: ScalingAmount<Ability>;
+  recharge: Recharge;
+  partialRegain?: FeaturePartialRegain<Ability, Recharge>;
+}
+
+export type FeatureUsesInput = FeatureUses<string, string>;
+export type FeatureUsesType = FeatureUses<AbilityType, RechargeRef>;
 
 /**
  * One option of a feature choice (a Fighting Style, a Metamagic option, an

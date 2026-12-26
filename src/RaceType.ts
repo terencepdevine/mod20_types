@@ -167,8 +167,6 @@ export interface RaceSizeType {
   description?: string;
 }
 
-/** The rest that restores a trait's or feature's uses */
-export type TraitRecharge = "shortRest" | "longRest";
 
 /**
  * The mechanics of one trait on one race. The same trait can be gained at a
@@ -180,7 +178,7 @@ export interface RaceTraitLink {
 
 /**
  * A trait on a race in a request. uses are a feature's uses (FeatureUses):
- * an amount, a recharge and a short rest regain; a race has no class table,
+ * an amount, a recharge and a partial regain; a race has no class table,
  * so no amount counts a column. choices have the shape of a feature's
  * (Breath Weapon's damage type, Skillful's skill), their options granting
  * like the trait itself.

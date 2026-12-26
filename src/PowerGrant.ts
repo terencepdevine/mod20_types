@@ -3,6 +3,7 @@ import { FeatureUses } from "./FeatureType";
 import { PowerSystemSummary } from "./PowerCasting";
 import { PowerCategorySummary, PowerListRole, PowerListSubrole } from "./PowerType";
 import { ScalingAmount } from "./ScalingAmount";
+import { RechargeRef } from "./SystemListItemType";
 
 /**
  * How granted powers are cast when not through the character's own casting
@@ -10,8 +11,8 @@ import { ScalingAmount } from "./ScalingAmount";
  * power system's resource, and the casting ability (or "choice": the
  * player picks, as with Magic Initiate)
  */
-export interface PowerGrantCasting<TAbility> {
-  uses?: FeatureUses<TAbility>;
+export interface PowerGrantCasting<TAbility, TRecharge> {
+  uses?: FeatureUses<TAbility, TRecharge>;
   withoutResource: boolean;
   ability?: TAbility | "choice";
 }
@@ -26,12 +27,12 @@ export interface GrantedPower<TPower> {
  * Specific powers: Life Domain spells (always prepared, from levels 3, 5, 7
  * and 9), Drow lineage spells
  */
-export interface FixedPowerGrant<TSystem, TPower, TAbility> {
+export interface FixedPowerGrant<TSystem, TPower, TAbility, TRecharge> {
   type: "fixed";
   powerSystem: TSystem;
   powers: GrantedPower<TPower>[]; // 1 to 20, distinct, of that power system
   alwaysPrepared: boolean;
-  casting?: PowerGrantCasting<TAbility>;
+  casting?: PowerGrantCasting<TAbility, TRecharge>;
 }
 
 /**
@@ -47,13 +48,13 @@ export interface PowerGrantFilter<TRole, TSubrole, TCategory> {
 }
 
 /** Powers the player chooses: "Choose 2 Cantrips from the Wizard spell list" */
-export interface ChoicePowerGrant<TSystem, TAbility, TRole, TSubrole, TCategory> {
+export interface ChoicePowerGrant<TSystem, TAbility, TRole, TSubrole, TCategory, TRecharge> {
   type: "choice";
   powerSystem: TSystem;
   count: ScalingAmount<TAbility>;
   filter: PowerGrantFilter<TRole, TSubrole, TCategory>;
   alwaysPrepared: boolean;
-  casting?: PowerGrantCasting<TAbility>;
+  casting?: PowerGrantCasting<TAbility, TRecharge>;
 }
 
 /**
@@ -61,9 +62,9 @@ export interface ChoicePowerGrant<TSystem, TAbility, TRole, TSubrole, TCategory>
  * race trait or a race lineage level. Ids in requests, populated in
  * responses.
  */
-export type PowerGrant<TSystem, TPower, TAbility, TRole, TSubrole, TCategory> =
-  | FixedPowerGrant<TSystem, TPower, TAbility>
-  | ChoicePowerGrant<TSystem, TAbility, TRole, TSubrole, TCategory>;
+export type PowerGrant<TSystem, TPower, TAbility, TRole, TSubrole, TCategory, TRecharge> =
+  | FixedPowerGrant<TSystem, TPower, TAbility, TRecharge>
+  | ChoicePowerGrant<TSystem, TAbility, TRole, TSubrole, TCategory, TRecharge>;
 
 /** A granted power as a grant shows it */
 export interface PowerSummary {
@@ -73,12 +74,13 @@ export interface PowerSummary {
   tier: number;
 }
 
-export type PowerGrantInput = PowerGrant<string, string, string, string, string, string>;
+export type PowerGrantInput = PowerGrant<string, string, string, string, string, string, string>;
 export type PowerGrantType = PowerGrant<
   PowerSystemSummary,
   PowerSummary,
   AbilityType,
   PowerListRole,
   PowerListSubrole,
-  PowerCategorySummary
+  PowerCategorySummary,
+  RechargeRef
 >;

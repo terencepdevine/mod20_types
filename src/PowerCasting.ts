@@ -2,10 +2,14 @@ import { AbilityType } from "./AbilityType";
 import { PowerSystemLabels, PowerSystemRules, ResourceTableKind } from "./PowerSystemType";
 import { ProficiencyOptionType } from "./ProficiencyGrant";
 import { ScalingAmount } from "./ScalingAmount";
+import { RechargeRef } from "./SystemListItemType";
 
-/** When a caster can swap prepared powers, and how many at a time */
-export interface PowerCastingChange {
-  when: "shortRest" | "longRest" | "levelUp";
+/**
+ * When a caster can swap prepared powers, and how many at a time: on an item
+ * of the system's recharges list (a Long Rest), or on gaining a level
+ */
+export interface PowerCastingChange<TRecharge> {
+  when: TRecharge | "levelUp";
   count: "any" | number; // A whole number from 1 to 999
 }
 
@@ -29,14 +33,14 @@ export type PowerCastingRitual = "none" | "prepared" | "book";
  *   focuses)
  * - book: the caster keeps a book (only when the power system has books)
  */
-export interface PowerCasting<TPowerSystem, TAbility, TTable, TCategory> {
+export interface PowerCasting<TPowerSystem, TAbility, TTable, TCategory, TRecharge> {
   powerSystem: TPowerSystem;
   ability: TAbility;
   startLevel: number; // 1 to the system's max level
   resourceTable: TTable;
   tierZero?: ScalingAmount<TAbility>;
   prepared: ScalingAmount<TAbility>;
-  changePrepared: PowerCastingChange;
+  changePrepared: PowerCastingChange<TRecharge>;
   ritual: PowerCastingRitual;
   focus: TCategory[];
   book: boolean;
@@ -59,5 +63,5 @@ export interface ResourceTableSummary {
   kind: ResourceTableKind;
 }
 
-export type PowerCastingInput = PowerCasting<string, string, string, string>;
-export type PowerCastingType = PowerCasting<PowerSystemSummary, AbilityType, ResourceTableSummary, ProficiencyOptionType>;
+export type PowerCastingInput = PowerCasting<string, string, string, string, string>;
+export type PowerCastingType = PowerCasting<PowerSystemSummary, AbilityType, ResourceTableSummary, ProficiencyOptionType, RechargeRef>;
