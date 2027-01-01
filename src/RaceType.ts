@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from './MediaType';
 import { TraitType } from './TraitType';
 import { DownloadableFileType } from './DownloadableFileType';
 import { SystemListItemType } from './SystemListItemType';
@@ -21,11 +22,9 @@ export interface RaceFields {
   name: string;
   introduction?: string;
   features_description?: string;
-  images?: Array<{
-    imageId: string;
-    orderby: number;
-  }>;
+  images?: GalleryImage[];
   backgroundImageId?: string | null;
+  backgroundImage?: MediaImage; // Responses only
   characterSheets?: DownloadableFileType[];
 }
 
@@ -297,6 +296,13 @@ export interface RaceSummaryType {
   slug: string;
 }
 
+/** A subrace's parent race, with the images the client shows when the subrace has none */
+export interface ParentRaceType extends RaceSummaryType {
+  images: GalleryImage[];
+  backgroundImageId?: string | null;
+  backgroundImage?: MediaImage;
+}
+
 /**
  * Race as returned by the API, with references populated.
  *
@@ -324,7 +330,7 @@ export interface RaceType extends RaceFields {
   conditionImmunities: RaceConditionDefenseType[];
   lore: RaceLoreSectionType[]; // In order
   lineages: RaceLineageType[]; // In display order
-  parentRace: RaceSummaryType | null;
+  parentRace: ParentRaceType | null;
   hiddenParentTraits: string[]; // Trait ids
   subraces: RaceSummaryType[]; // Sorted by name; empty for a subrace
   createdAt?: string;
@@ -344,6 +350,7 @@ export interface RaceListSummary {
   sizes: ListItemRef[]; // Smallest to largest
   parentRace: RaceSummaryType | null;
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 }
 
 /** Sort fields of GET /races (by name without ?sort=) */

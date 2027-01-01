@@ -59,6 +59,37 @@ export interface PdfMediaType extends MediaBase {
 
 export type MediaType = ImageMediaType | PdfMediaType;
 
+/**
+ * An image as entry responses include it, beside the id that points at it
+ * (image beside imageId, backgroundImage beside backgroundImageId, ...).
+ * Left out when the media record is missing. Saves ignore it.
+ */
+export interface MediaImage {
+  id: string;
+  alt: string;
+  // The original's size as displayed
+  width: number;
+  height: number;
+  urls: ImageMediaUrls;
+  credit?: MediaCredit;
+}
+
+/** A PDF as entry responses include it (file on a character sheet) */
+export interface MediaFile {
+  id: string;
+  title: string;
+  url: string;
+  fileSize: number;
+  credit?: MediaCredit;
+}
+
+/** A gallery entry: the image id and its position, and the image in responses */
+export interface GalleryImage {
+  imageId: string;
+  orderby: number;
+  image?: MediaImage;
+}
+
 /** What a media record is used by: the fields of entries that point at it */
 export type MediaUsageEntry =
   | "race"

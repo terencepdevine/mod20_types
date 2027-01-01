@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from "./MediaType";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatureType } from "./FeatureType";
 import { PowerCastingInput, PowerCastingType } from "./PowerCasting";
@@ -12,8 +13,9 @@ import type { RoleColumn } from "./RoleType";
 export interface SubroleFields {
   name: string; // 2-40 characters, unique within its role
   introduction?: string; // Rich text HTML
-  images?: Array<{ imageId: string; orderby: number }>;
+  images?: GalleryImage[];
   backgroundImageId?: string | null;
+  backgroundImage?: MediaImage; // Responses only
   characterSheets?: DownloadableFileType[];
 }
 
@@ -83,6 +85,7 @@ export interface SubroleListSummary {
   role: { id: string; name: string; slug: string };
   powerSystems: string[];
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 }
 
 /** Sort fields of GET /roles/:roleSlug/subroles (by name without ?sort=) */

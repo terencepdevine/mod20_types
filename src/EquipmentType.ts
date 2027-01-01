@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from "./MediaType";
 import { AbilityType } from "./AbilityType";
 import { ProficiencyOptionType } from "./ProficiencyGrant";
 import { Price } from "./SystemGameplay";
@@ -128,7 +129,7 @@ export interface EquipmentFields {
   description?: string; // Rich text HTML
   cost?: Price;
   weight?: number; // In the system's weight unit: 0 or more, decimals allowed
-  images: Array<{ imageId: string; orderby: number }>;
+  images: GalleryImage[];
 }
 
 /**
@@ -156,7 +157,7 @@ export interface EquipmentInput {
   description?: string;
   cost?: Price | null;
   weight?: number | null;
-  images?: Array<{ imageId: string; orderby: number }>;
+  images?: GalleryImage[];
   weapon?: WeaponDetails;
   armor?: ArmorDetails;
   tool?: ToolDetails;
@@ -196,6 +197,7 @@ export type EquipmentListSummary = {
   cost?: Price;
   weight?: number;
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 } & (
   | {
       [K in keyof EquipmentListDetailsByKind]: { type: K } & Record<K, EquipmentListDetailsByKind[K]>;
