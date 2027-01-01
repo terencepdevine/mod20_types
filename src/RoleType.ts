@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from "./MediaType";
 import { AbilityType } from "./AbilityType";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatureType } from "./FeatureType";
@@ -87,8 +88,9 @@ export interface RoleFields {
   name: string;
   introduction?: string;
   hitDie: number; // One of the system's gameplay.hitDice (8 for a d8)
-  images?: Array<{ imageId: string; orderby: number }>;
+  images?: GalleryImage[];
   backgroundImageId?: string | null;
+  backgroundImage?: MediaImage; // Responses only
   characterSheets?: DownloadableFileType[];
 }
 
@@ -159,6 +161,7 @@ export interface RoleListSummary {
   hitDie: number;
   powerSystems: string[];
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 }
 
 /** Sort fields of GET /roles (by name without ?sort=) */

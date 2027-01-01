@@ -1,3 +1,4 @@
+import { MediaImage } from "./MediaType";
 import { SystemIntroduction } from "./SystemIntroduction";
 import { SystemCurrencyInput, SystemGameplay, SystemHitPoints, SystemMulticlassing, SystemUnitsInput } from "./SystemGameplay";
 import { LanguageInput } from "./LanguageType";
@@ -21,6 +22,7 @@ export interface SystemType {
 
   // Background image
   backgroundImageId?: string;
+  backgroundImage?: MediaImage; // Responses only
 
   // Display names for entities (only the ones the system sets)
   labels?: SystemLabels;
@@ -87,6 +89,7 @@ export interface SystemListSummary {
   slug: string;
   excerpt?: string; // Plain text
   thumbnailImageId?: string;
+  thumbnailImage?: MediaImage;
 }
 
 /** Sort fields of GET /systems (by name without ?sort=) */

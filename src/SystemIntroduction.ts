@@ -1,3 +1,4 @@
+import { MediaImage } from "./MediaType";
 /**
  * Introduction section for RPG systems
  * Contains all introductory content and CMS fields for system overview
@@ -11,9 +12,11 @@ export interface SystemIntroduction {
 
   // Featured image for system (hero/background)
   featuredImageId?: string;
+  featuredImage?: MediaImage; // Responses only
 
   // Thumbnail image for system (header/navigation)
   thumbnailImageId?: string;
+  thumbnailImage?: MediaImage; // Responses only
 
   // TODO: Add welcome content fields
   // - Welcome to MOD20

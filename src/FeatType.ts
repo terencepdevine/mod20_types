@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from "./MediaType";
 import { AbilityScoreIncreaseInput, AbilityScoreIncreaseType } from "./AbilityScoreIncrease";
 import { AbilityType } from "./AbilityType";
 import { FeatureType } from "./FeatureType";
@@ -43,7 +44,7 @@ export interface FeatFields {
   // Rich text HTML: the introduction and any benefits not modelled as features
   introduction?: string;
   repeatable: boolean; // Can be taken more than once
-  images: Array<{ imageId: string; orderby: number }>;
+  images: GalleryImage[];
 }
 
 /**
@@ -77,7 +78,7 @@ export interface FeatInput {
   abilityScoreIncrease?: AbilityScoreIncreaseInput | null;
   proficiencies?: ProficiencyGrantInput[];
   prerequisites?: FeatPrerequisites<string, string, string>;
-  images?: Array<{ imageId: string; orderby: number }>;
+  images?: GalleryImage[];
 }
 
 /**
@@ -93,6 +94,7 @@ export interface FeatListSummary {
   prerequisites: FeatPrerequisites<ListItemRef & { abbr?: string }, FeatSummary, ListItemRef>;
   repeatable: boolean;
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 }
 
 /** Sort fields of GET /feats (by name without ?sort=) */

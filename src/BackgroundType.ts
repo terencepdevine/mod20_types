@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from "./MediaType";
 import { AbilityScoreIncreaseInput, AbilityScoreIncreaseType } from "./AbilityScoreIncrease";
 import { DownloadableFileType } from "./DownloadableFileType";
 import { FeatGrantInput, FeatGrantType } from "./FeatGrant";
@@ -15,8 +16,9 @@ import { StartingEquipmentInput, StartingEquipmentType } from "./StartingEquipme
 export interface BackgroundFields {
   name: string; // 2 to 60 characters, unique per system
   introduction?: string; // Rich text HTML
-  images?: Array<{ imageId: string; orderby: number }>;
+  images?: GalleryImage[];
   backgroundImageId?: string | null;
+  backgroundImage?: MediaImage; // Responses only
   characterSheets?: DownloadableFileType[];
 }
 
@@ -71,6 +73,7 @@ export interface BackgroundListSummary {
   abilities: Array<ListItemRef & { abbr?: string }>;
   feats: FeatSummary[];
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 }
 
 /** Sort fields of GET /backgrounds (by name without ?sort=) */

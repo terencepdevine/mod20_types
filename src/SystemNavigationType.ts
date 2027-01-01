@@ -1,7 +1,14 @@
+import { MediaImage } from "./MediaType";
+
 export interface SystemNavigationType {
   system: string;
   systemSlug: string;
   systemId: string;
+  // What the page header shows
+  backgroundImageId?: string;
+  backgroundImage?: MediaImage;
+  thumbnailImageId?: string;
+  thumbnailImage?: MediaImage;
   navigation: SystemNavigationItemType[];
 }
 

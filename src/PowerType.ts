@@ -1,3 +1,4 @@
+import { GalleryImage, MediaImage } from "./MediaType";
 import { AbilityType } from "./AbilityType";
 import { PowerSystemSummary } from "./PowerCasting";
 import { ProficiencyOptionType } from "./ProficiencyGrant";
@@ -127,7 +128,7 @@ export interface PowerFields {
   // tier's cost
   resourceCost?: number;
   attack: PowerAttack | null;
-  images: Array<{ imageId: string; orderby: number }>;
+  images: GalleryImage[];
 }
 
 /** A role or subrole a power is on the list of */
@@ -207,6 +208,7 @@ export interface PowerListSummary {
   roles: string[]; // Names of the roles it is on the list of, by name
   subroles: string[]; // Names of the subroles it is on the list of, by name
   imageId?: string; // The first gallery image
+  image?: MediaImage; // Responses only
 }
 
 /** A power system as a list of powers includes it: its words and categories */
