@@ -9,6 +9,7 @@ export * from "./src/FeatType";
 export * from "./src/FeatureType";
 export * from "./src/ImageType";
 export * from "./src/LanguageType";
+export * from "./src/MediaType";
 export * from "./src/PdfType";
 export * from "./src/PowerCasting";
 export * from "./src/PowerGrant";
