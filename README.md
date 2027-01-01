@@ -34,7 +34,9 @@ A types-only package (no runtime code) shared by the API backend (`mod20_api`) a
 - **EquipmentType** - Weapons, armor, tools, gear and packs
 
 **Media and accounts**
-- **ImageType**, **PdfType**, **DownloadableFileType** - Media library images and PDFs, and character sheets
+- **MediaType** (**ImageMediaType**, **PdfMediaType**), **MediaInput**, **MediaUsage**, **MediaListQuery** - A system's media library: images and PDFs, what edits them, and what uses them
+- **ImageType**, **PdfType** - The old image and PDF libraries, until they are removed
+- **DownloadableFileType** - A character sheet: a media library PDF (mediaId) or an old library PDF (fileId)
 - **UserType** - Users and their access level (user, admin)
 - **ContextType** - The shape of the client's data providers
 
